@@ -19,7 +19,8 @@ public class IOSLauncher extends IOSApplication.Delegate {
         PlatformBridge.googleOAuth = new IOSGoogleOAuthUnavailable();
 
         IOSApplicationConfiguration configuration = new IOSApplicationConfiguration();
-        configuration.orientation = IOSApplicationConfiguration.LandscapeLeft;
+        configuration.orientationLandscape = true;
+        configuration.orientationPortrait = false;
         configuration.useAccelerometer = false;
         configuration.useCompass = false;
         return new IOSApplication(new Main(), configuration);
