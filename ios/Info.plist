@@ -18,6 +18,8 @@
   <string>1.0.0</string>
   <key>LSRequiresIPhoneOS</key>
   <true/>
+  <key>MinimumOSVersion</key>
+  <string>13.0</string>
   <key>UIRequiresFullScreen</key>
   <true/>
   <key>UISupportedInterfaceOrientations</key>
@@ -25,6 +27,23 @@
     <string>UIInterfaceOrientationLandscapeLeft</string>
     <string>UIInterfaceOrientationLandscapeRight</string>
   </array>
+  <key>UIApplicationSceneManifest</key>
+  <dict>
+    <key>UIApplicationSupportsMultipleScenes</key>
+    <false/>
+    <key>UISceneConfigurations</key>
+    <dict>
+      <key>UIWindowSceneSessionRoleApplication</key>
+      <array>
+        <dict>
+          <key>UISceneConfigurationName</key>
+          <string>Default Configuration</string>
+          <key>UISceneDelegateClassName</key>
+          <string>com.badlogic.gdx.backends.iosrobovm.IOSSceneDelegate</string>
+        </dict>
+      </array>
+    </dict>
+  </dict>
   <key>NSAppTransportSecurity</key>
   <dict>
     <key>NSAllowsArbitraryLoads</key>
