@@ -3,6 +3,8 @@ package com.dang.dragonboy.he_thong;
 import com.badlogic.gdx.Game;
 import com.badlogic.gdx.assets.AssetManager;
 import com.badlogic.gdx.graphics.Texture;
+import com.badlogic.gdx.Gdx;
+import com.badlogic.gdx.Application.ApplicationType;
 
 import com.dang.dragonboy.giao_dien_ngoai.ManHinhKhoiDong;
 import com.dang.dragonboy.network.*;
@@ -22,7 +24,11 @@ public class Main extends Game {
 
     @Override
     public void create() {
-        savePid();
+        // PID file handling is only used by the desktop JAR updater.
+        // RoboVM/iOS does not need (and may not support) ProcessHandle/java.nio.file here.
+        if (Gdx.app.getType() != ApplicationType.iOS) {
+            savePid();
+        }
         AssetsDemo.loadOnce();
 
         assetManager = new AssetManager();
@@ -63,7 +69,7 @@ public class Main extends Game {
                 // Không có mạng lúc mở app thì không tự đăng nhập lại được — KHÔNG phải token hết
                 // hạn, chỉ là chưa kiểm tra được. Token vẫn còn nguyên trong LocalStorage, lần mở
                 // app kế tiếp có mạng sẽ tự đăng nhập lại bình thường.
-                System.out.println("Không có mạng lúc mở app → chưa kiểm tra được token, yêu cầu đăng nhập lại tạm thời");
+                System.out.println("Không có mạng lúc mở app → chưa kiểm tra được, yêu cầu đăng nhập lại tạm thời");
             } else {
                 System.out.println("Token hết hạn hoặc không hợp lệ → yêu cầu đăng nhập lại");
             }
