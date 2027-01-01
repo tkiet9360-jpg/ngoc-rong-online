@@ -31,3 +31,5 @@ jobs:
         run: ./gradlew :ios:tasks --all --no-daemon --stacktrace
       - name: Compile shared game and iOS launcher
         run: ./gradlew :ios:compileJava --no-daemon --stacktrace
+
+# macOS native validation is handled by ios-macos-check.yml on the default branch.
