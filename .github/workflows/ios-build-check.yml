@@ -13,6 +13,11 @@ on:
 permissions:
   contents: read
 
+# Keep an active iOS build from being cancelled by a newer push.
+concurrency:
+  group: ngoc-rong-online-ios-${{ github.ref }}
+  cancel-in-progress: false
+
 jobs:
   build-unsigned-ipa:
     runs-on: macos-latest
