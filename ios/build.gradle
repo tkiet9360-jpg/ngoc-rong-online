@@ -1,0 +1,36 @@
+buildscript {
+  repositories {
+    mavenCentral()
+    gradlePluginPortal()
+  }
+  dependencies {
+    classpath "com.mobidevelop.robovm:robovm-gradle-plugin:2.3.22"
+  }
+}
+
+apply plugin: 'robovm'
+
+sourceSets.main.resources.srcDirs += [ rootProject.file('assets').path ]
+
+eclipse.project.name = appName + '-ios'
+java.sourceCompatibility = 17
+java.targetCompatibility = 17
+
+dependencies {
+  implementation project(':core')
+
+  api "com.badlogicgames.gdx:gdx-backend-robovm:$gdxVersion"
+  api "com.badlogicgames.gdx:gdx-platform:$gdxVersion:natives-ios"
+  api "com.badlogicgames.gdx:gdx-box2d-platform:$gdxVersion:natives-ios"
+  api "com.badlogicgames.gdx:gdx-freetype-platform:$gdxVersion:natives-ios"
+  api "com.badlogicgames.gdx-controllers:gdx-controllers-ios:$gdxControllersVersion"
+
+  api "com.mobidevelop.robovm:robovm-rt:2.3.22"
+  api "com.mobidevelop.robovm:robovm-cocoatouch:2.3.22"
+}
+
+robovm {
+  // Device signing is deliberately disabled for the first simulator/build validation.
+  iosSkipSigning = true
+  archs = "arm64"
+}
