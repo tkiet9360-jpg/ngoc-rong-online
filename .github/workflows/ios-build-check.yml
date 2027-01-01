@@ -4,24 +4,20 @@ on:
   push:
     branches:
       - ios/robovm-bootstrap
-  pull_request:
-    branches:
-      - master
-      - ios/robovm-bootstrap
   workflow_dispatch:
 
 permissions:
   contents: read
 
-# Give every run its own group so queued builds are never superseded.
+# Keep runs separate; do not cancel a build just because another commit is pushed.
 concurrency:
   group: ngoc-rong-online-ios-${{ github.run_id }}
   cancel-in-progress: false
 
 jobs:
   build-unsigned-ipa:
-    runs-on: macos-15
-    timeout-minutes: 45
+    runs-on: macos-14
+    timeout-minutes: 60
     steps:
       - name: Checkout
         uses: actions/checkout@v4
