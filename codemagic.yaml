@@ -6,7 +6,8 @@ workflows:
 
     environment:
       java: 17
-      xcode: latest
+      # Build with the iOS 26 SDK until the RoboVM/libGDX launcher adopts UIScene.
+      xcode: 26.2
 
     triggering:
       events:
