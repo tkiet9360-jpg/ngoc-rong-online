@@ -1,0 +1,27 @@
+name: iOS build check
+
+on:
+  push:
+    branches:
+      - ios/robovm-bootstrap
+  pull_request:
+    branches:
+      - master
+      - ios/robovm-bootstrap
+  workflow_dispatch:
+
+jobs:
+  compile-ios:
+    runs-on: macos-14
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Make Gradle wrapper executable
+        run: chmod +x ./gradlew
+      - name: Compile shared game and iOS launcher
+        run: ./gradlew :ios:compileJava --no-daemon
