@@ -1,4 +1,4 @@
-name: iOS native build investigation
+name: iOS native IPA build test
 
 on:
   push:
@@ -14,9 +14,9 @@ permissions:
   contents: read
 
 jobs:
-  inspect-robovm:
+  build-unsigned-ipa:
     runs-on: macos-latest
-    timeout-minutes: 30
+    timeout-minutes: 45
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -27,9 +27,14 @@ jobs:
           java-version: '17'
       - name: Make Gradle wrapper executable
         run: chmod +x ./gradlew
-      - name: Show available iOS and RoboVM tasks
-        run: ./gradlew :ios:tasks --all --no-daemon --stacktrace
       - name: Compile shared game and iOS launcher
         run: ./gradlew :ios:compileJava --no-daemon --stacktrace
-
-# macOS native validation is handled by ios-macos-check.yml on the default branch.
+      - name: Build unsigned iOS IPA
+        run: ./gradlew :ios:createIPA -Probovm.archs=arm64 --no-daemon --stacktrace
+      - name: Upload iOS build output
+        uses: actions/upload-artifact@v4
+        with:
+          name: ngoc-rong-online-ios-unsigned
+          path: ios/build/robovm/**
+          if-no-files-found: error
+          retention-days: 7
