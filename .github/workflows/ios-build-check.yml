@@ -1,4 +1,4 @@
-name: iOS build check
+name: iOS Java compile check
 
 on:
   push:
@@ -10,9 +10,13 @@ on:
       - ios/robovm-bootstrap
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 jobs:
-  compile-ios:
-    runs-on: macos-14
+  compile-ios-java:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -24,4 +28,4 @@ jobs:
       - name: Make Gradle wrapper executable
         run: chmod +x ./gradlew
       - name: Compile shared game and iOS launcher
-        run: ./gradlew :ios:compileJava --no-daemon
+        run: ./gradlew :ios:compileJava --no-daemon --stacktrace
