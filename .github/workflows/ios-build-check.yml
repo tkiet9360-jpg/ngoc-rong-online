@@ -13,9 +13,9 @@ on:
 permissions:
   contents: read
 
-# Keep an active iOS build from being cancelled by a newer push.
+# Give every run its own group so queued builds are never superseded.
 concurrency:
-  group: ngoc-rong-online-ios-${{ github.ref }}
+  group: ngoc-rong-online-ios-${{ github.run_id }}
   cancel-in-progress: false
 
 jobs:
