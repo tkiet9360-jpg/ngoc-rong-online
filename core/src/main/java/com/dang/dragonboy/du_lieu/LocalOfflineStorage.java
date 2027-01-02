@@ -3,6 +3,7 @@ package com.dang.dragonboy.du_lieu;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.files.FileHandle;
 import com.google.gson.Gson;
+import com.dang.dragonboy.network.DTO.UserResponse;
 
 /**
  * Stores the first-run local owner profile in the app-private LibGDX
@@ -11,6 +12,7 @@ import com.google.gson.Gson;
  */
 public final class LocalOfflineStorage {
     private static final String PROFILE_PATH = "DragonBoy/offline_owner.json";
+    private static final String GAME_SAVE_PATH = "DragonBoy/offline_game_save.json";
     private static final Gson GSON = new Gson();
 
     private LocalOfflineStorage() {
@@ -50,6 +52,35 @@ public final class LocalOfflineStorage {
         LocalOfflineProfile profile = LocalOfflineProfile.createOwner(displayName);
         writeProfile(file, profile);
         return profile;
+    }
+
+    /** Saves the local game progression without contacting any server. */
+    public static synchronized boolean saveGame(UserResponse user) {
+        if (user == null) return false;
+        try {
+            FileHandle file = Gdx.files.local(GAME_SAVE_PATH);
+            file.parent().mkdirs();
+            FileHandle temp = Gdx.files.local(GAME_SAVE_PATH + ".tmp");
+            temp.writeString(GSON.toJson(user), false, "UTF-8");
+            if (file.exists()) file.delete();
+            temp.moveTo(file);
+            return true;
+        } catch (Exception e) {
+            System.err.println("Không thể lưu tiến trình offline: " + e.getMessage());
+            return false;
+        }
+    }
+
+    /** Returns the last local game snapshot, or null on first launch/corrupt data. */
+    public static synchronized UserResponse loadGame() {
+        FileHandle file = Gdx.files.local(GAME_SAVE_PATH);
+        if (!file.exists()) return null;
+        try {
+            return GSON.fromJson(file.readString("UTF-8"), UserResponse.class);
+        } catch (Exception e) {
+            System.err.println("Không đọc được bản lưu offline: " + e.getMessage());
+            return null;
+        }
     }
 
     public static synchronized boolean saveOwnerProfile(LocalOfflineProfile profile) {
