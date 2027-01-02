@@ -178,7 +178,7 @@ public class Main extends Game {
                 if (State_Management.isOfflineMode()) {
                     LocalOfflineStorage.saveGame(currentUser);
                     LocalOfflineStorage.saveCharacterStats(
-                        LocalOfflineCharacterStats.from(State_Management.getDuLieuNguoiChoi().nhanVat)
+                        LocalOfflineCharacterStats.from(State_Management.getDuLieuNguoiChoi())
                     );
                 } else {
                     ApiService.saveGameAsync(currentUser);
