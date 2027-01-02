@@ -15,14 +15,16 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 
 public class ApiItemService {
-    private static final String BASE_URL = AppConfig.get("api.base.url")+"/item";
+    private static String getBaseUrl() {
+        return State_Management.isOfflineMode() ? "" : AppConfig.get("api.base.url") + "/item";
+    }
     private static final Gson gson = new Gson();
 
     // Lưu danh sách item của user
     public static List<ItemCanLuu> saveItems(List<ItemCanLuu> items) {
         if (State_Management.isOfflineMode()) return null;
         try {
-            URL url = new URL(BASE_URL + "/items");
+            URL url = new URL(getBaseUrl() + "/items");
             HttpURLConnection conn = (HttpURLConnection) url.openConnection();
 
             conn.setRequestMethod("PUT");
@@ -84,7 +86,7 @@ public class ApiItemService {
     public static List<ItemCanLuu> getItems() {
         if (State_Management.isOfflineMode()) return new ArrayList<>();
         try {
-            URL url = new URL(BASE_URL + "/user-items");
+            URL url = new URL(getBaseUrl() + "/user-items");
             HttpURLConnection conn = (HttpURLConnection) url.openConnection();
 
             conn.setRequestMethod("GET");
@@ -130,7 +132,7 @@ public class ApiItemService {
 
         }).start();
         try {
-            URL url = new URL(BASE_URL + "/itemUuids");
+            URL url = new URL(getBaseUrl() + "/itemUuids");
             HttpURLConnection conn = (HttpURLConnection) url.openConnection();
 
             conn.setRequestMethod("POST");
