@@ -55,3 +55,12 @@ This document records code-level findings from the current `master` source. It i
 - This foundation is not yet connected to `Main`, the character model, inventory, or gameplay screens. It does not yet make the game playable offline.
 - The local owner role is only a client-side single-device role. It must not be represented as secure server-side administration.
 - No compile or iPhone installation test has been run yet.
+
+## Startup and character-construction blockers confirmed
+
+- `ManHinhKhoiDong.show()` starts a remote GitHub version check unconditionally. Its updater uses desktop filesystem paths, downloads a JAR, and launches desktop processes; this path must be replaced, not merely hidden, in the iOS target.
+- `Main.create()` calls `ApiService.getProfile(token)` before the normal screen flow. The offline app needs to create a local `UserResponse` (or remove that coupling through a refactor) before existing character constructors can run.
+- `DuLieuNguoiChoi` constructor reads its character name, strength, currency and web-item data from `State_Management.getUserResponse()`, rather than taking all of those values from its parameters.
+- `NhanVat` constructor also reads starting x/y from `State_Management.getUserResponse()`. Therefore the local profile class alone cannot boot a character; a complete local character bootstrap and map selection path are required.
+- Item restoration currently depends on constructing runtime `Item` objects (which allocate textures) and calling equipment helpers through `VeHUD`. A durable save format must store item data only and restore it after the HUD/assets are initialized.
+- Because the current constructors and startup path have these cross-dependencies, no speculative patch was made to `Main` or the gameplay screens. The online branch remains untouched.
