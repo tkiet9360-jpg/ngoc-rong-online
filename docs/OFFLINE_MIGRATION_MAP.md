@@ -47,3 +47,11 @@ This document records code-level findings from the current `master` source. It i
 - Do not change KIỆT WATCH or any other project.
 - Do not connect this offline client to the original author's production server.
 - Do not claim the app is offline-ready until a complete gameplay loop works with networking disabled and saves survive app termination.
+
+## First offline code foundation added
+
+- Added `du_lieu/LocalOfflineProfile.java`: a versioned local owner-profile model with a generated local owner ID and the `OWNER_ADMIN` role.
+- Added `du_lieu/LocalOfflineStorage.java`: first-run creation and local save/load under `DragonBoy/offline_owner.json`; it does not reuse or persist online access tokens.
+- This foundation is not yet connected to `Main`, the character model, inventory, or gameplay screens. It does not yet make the game playable offline.
+- The local owner role is only a client-side single-device role. It must not be represented as secure server-side administration.
+- No compile or iPhone installation test has been run yet.
