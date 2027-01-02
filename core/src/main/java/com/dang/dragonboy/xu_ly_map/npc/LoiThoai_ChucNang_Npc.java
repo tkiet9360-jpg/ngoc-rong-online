@@ -19,7 +19,12 @@ public class LoiThoai_ChucNang_Npc {
 
     static {
         // Đặt thoại cho từng NPC
-        LOITHOAI_NGOAI_DATA.put("ong_gohan", new String[] {"null"});
+        LOITHOAI_NGOAI_DATA.put("ong_gohan", new String[] {
+            "Cháu hãy chăm chỉ luyện tập mỗi ngày nhé!",
+            "Thế giới này còn rất nhiều điều thú vị đang chờ cháu khám phá.",
+            "Đừng quên giữ gìn sức khỏe và giúp đỡ mọi người.",
+            "Khi mạnh hơn, cháu hãy thử thách bản thân ở những vùng đất mới nhé!"
+        });
         LOITHOAI_NGOAI_DATA.put("admin_haidang", new String[] {"Thiên mệnh tại thân...","Đạo hữu xin dừng bước...","PTIT x UDU"});
         LOITHOAI_NGOAI_DATA.put("admin_dungle",new String[] {"Bạn muốn nhận quà?","Có điều gì đó chờ đợi bạn ở đây...","Chúc một ngày tốt lành..."});
         LOITHOAI_NGOAI_DATA.put("admin_thanhle",new String[] {"Thứ ngươi thiếu, chính là sức mạnh nơi đây...", "Trang bị tốt, hành trình bền...", "Vật trong tay, mệnh trong người...",} );
