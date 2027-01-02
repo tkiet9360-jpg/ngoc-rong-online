@@ -897,6 +897,9 @@ public class DuLieuNguoiChoi {
                     currentUser.y = nhanVat.getY();
                     if (State_Management.isOfflineMode()) {
                         LocalOfflineStorage.saveGame(currentUser);
+                        LocalOfflineStorage.saveCharacterStats(
+                            LocalOfflineCharacterStats.from(nhanVat)
+                        );
                         saveOfflineItemsSnapshot();
                     } else {
                         if (this.coDeTu()) {
