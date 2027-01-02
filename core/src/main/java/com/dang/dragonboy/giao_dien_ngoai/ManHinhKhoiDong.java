@@ -84,7 +84,12 @@ public class ManHinhKhoiDong implements Screen {
         logochu1  = new Texture("hud/giaodienngoai/chung/logochu1.png");
         logochu2  = new Texture("hud/giaodienngoai/chung/logochu2.png");
         nen       = new Texture("hud/giaodienngoai/chung/nen.png");
-        if (com.dang.dragonboy.du_lieu.State_Management.isOfflineMode()) {\n            // Local single-player builds never contact the desktop/online updater.\n            updateChecked = true;\n        } else {\n            new Thread(this::checkUpdate).start();\n        }
+        if (com.dang.dragonboy.du_lieu.State_Management.isOfflineMode()) {
+            // Local single-player builds never contact the desktop/online updater.
+            updateChecked = true;
+        } else {
+            new Thread(this::checkUpdate).start();
+        }
 
         if (DEBUG_DOWNLOAD_UI) {
             serverVersion = "v2.8.9";
@@ -294,30 +299,50 @@ public class ManHinhKhoiDong implements Screen {
 
         if (os.contains("win")) {
             String script =
-                "@echo off\r\n" +
-                    "cd /d \"%~dp0\"\r\n" +
-                    "cd ..\r\n" +
+                "@echo off\r
+" +
+                    "cd /d \"%~dp0\"\r
+" +
+                    "cd ..\r
+" +
 
                     // Kill đúng PID từ file
-                    "if exist \"app\\app.pid\" (\r\n" +
-                    "    set /p OLD_PID=<\"app\\app.pid\"\r\n" +
-                    "    taskkill /PID %OLD_PID% /F >nul 2>&1\r\n" +
-                    "    del \"app\\app.pid\"\r\n" +
-                    ")\r\n" +
-                    "timeout /t 2 /nobreak > nul\r\n" +
+                    "if exist \"app\\app.pid\" (\r
+" +
+                    "    set /p OLD_PID=<\"app\\app.pid\"\r
+" +
+                    "    taskkill /PID %OLD_PID% /F >nul 2>&1\r
+" +
+                    "    del \"app\\app.pid\"\r
+" +
+                    ")\r
+" +
+                    "timeout /t 2 /nobreak > nul\r
+" +
 
                     // Vòng lặp chờ xóa được jar cũ
-                    ":waitloop\r\n" +
-                    "del /f /q \"app\\" + jarName + "\" 2>nul\r\n" +
-                    "if exist \"app\\" + jarName + "\" (\r\n" +
-                    "    timeout /t 1 /nobreak > nul\r\n" +
-                    "    goto waitloop\r\n" +
-                    ")\r\n" +
+                    ":waitloop\r
+" +
+                    "del /f /q \"app\\" + jarName + "\" 2>nul\r
+" +
+                    "if exist \"app\\" + jarName + "\" (\r
+" +
+                    "    timeout /t 1 /nobreak > nul\r
+" +
+                    "    goto waitloop\r
+" +
+                    ")\r
+" +
 
-                    "rename \"app\\nro_new.jar\" \"" + jarName + "\"\r\n" +
-                    "(echo " + serverVersion + ")> \"app\\version.txt\"\r\n" +
-                    "start \"\" runtime\\bin\\javaw -jar \"app\\" + jarName + "\"\r\n" +
-                    "del \"%~f0\"\r\n";
+                    "rename \"app\
+ro_new.jar\" \"" + jarName + "\"\r
+" +
+                    "(echo " + serverVersion + ")> \"app\\version.txt\"\r
+" +
+                    "start \"\" runtime\\bin\\javaw -jar \"app\\" + jarName + "\"\r
+" +
+                    "del \"%~f0\"\r
+";
 
             java.nio.file.Path scriptPath = java.nio.file.Paths.get("app/updater.bat");
             java.nio.file.Files.writeString(scriptPath, script);
@@ -325,22 +350,34 @@ public class ManHinhKhoiDong implements Screen {
 
         } else {
             String script =
-                "#!/bin/bash\n" +
-                    "cd \"$(dirname \"$0\")/..\"\n" +
+                "#!/bin/bash
+" +
+                    "cd \"$(dirname \"$0\")/..\"
+" +
 
                     // Kill đúng PID từ file
-                    "if [ -f \"app/app.pid\" ]; then\n" +
-                    "    kill -9 $(cat app/app.pid) 2>/dev/null\n" +
-                    "    rm -f app/app.pid\n" +
-                    "fi\n" +
-                    "sleep 1\n" +
+                    "if [ -f \"app/app.pid\" ]; then
+" +
+                    "    kill -9 $(cat app/app.pid) 2>/dev/null
+" +
+                    "    rm -f app/app.pid
+" +
+                    "fi
+" +
+                    "sleep 1
+" +
 
                     // Xóa và thay thế
-                    "rm -f \"app/" + jarName + "\"\n" +
-                    "mv \"app/nro_new.jar\" \"app/" + jarName + "\"\n" +
-                    "echo '" + serverVersion + "' > app/version.txt\n" +
-                    "runtime/bin/java -jar \"app/" + jarName + "\" &\n" +
-                    "rm -- \"$0\"\n";
+                    "rm -f \"app/" + jarName + "\"
+" +
+                    "mv \"app/nro_new.jar\" \"app/" + jarName + "\"
+" +
+                    "echo '" + serverVersion + "' > app/version.txt
+" +
+                    "runtime/bin/java -jar \"app/" + jarName + "\" &
+" +
+                    "rm -- \"$0\"
+";
 
             java.nio.file.Path scriptPath = java.nio.file.Paths.get("app/updater.sh");
             java.nio.file.Files.writeString(scriptPath, script);
