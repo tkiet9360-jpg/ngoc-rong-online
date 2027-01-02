@@ -868,7 +868,7 @@ public class DuLieuNguoiChoi {
             );
             deTu.setDanhSachDat(nhanVat.danhSachDat);
             deTu.setGioiHanToaDo(nhanVat.getGioiHanXMax(), nhanVat.getGioiHanYMax());
-            if (taoDeLanDau) ApiService.taoDeTu();
+            if (taoDeLanDau && !State_Management.isOfflineMode()) ApiService.taoDeTu();
         }
     }
 
@@ -883,7 +883,7 @@ public class DuLieuNguoiChoi {
         }
 
         //api du lieu
-        if (timeCapNhatAPISaveDuLieu > 0) {
+        if (!State_Management.isOfflineMode() && timeCapNhatAPISaveDuLieu > 0) {
             timeCapNhatAPISaveDuLieu -= Gdx.graphics.getDeltaTime();
             if (timeCapNhatAPISaveDuLieu <= 0) {
                 timeCapNhatAPISaveDuLieu = 20f; // sync data 20s/lần
@@ -1063,7 +1063,7 @@ public class DuLieuNguoiChoi {
 
     public void luuDuLieuItem(Item item,int tmpId, String viTri) {
         try {
-            GameSocket.addItem(tmpId, item, viTri);
+            if (!State_Management.isOfflineMode()) GameSocket.addItem(tmpId, item, viTri);
         } catch(Exception e) {
 
         }
