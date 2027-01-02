@@ -12,6 +12,7 @@ import com.badlogic.gdx.math.MathUtils;
 import com.badlogic.gdx.utils.Align;
 import com.dang.dragonboy.du_lieu.DuLieuNguoiChoi;
 import com.dang.dragonboy.du_lieu.State_Management;
+import com.dang.dragonboy.du_lieu.LocalOfflineCharacterStats;
 import com.dang.dragonboy.du_lieu.TrangThaiDeTu;
 import com.dang.dragonboy.giao_dien_ngoai.ManHinhMenu;
 import com.dang.dragonboy.he_thong.Main;
@@ -268,6 +269,45 @@ public class NhanVat {
             y_muc_tieu = y;
         }
         batch.draw(clickdichuyen[frameIndex], x_muc_tieu-clickdichuyen[frameIndex].getWidth()*0.5f*flipscale/2f, y_muc_tieu,clickdichuyen[frameIndex].getWidth()*0.5f*flipscale,clickdichuyen[frameIndex].getHeight()*0.5f);
+    }
+
+    /** Restores progression from the device; called only in local offline mode. */
+    public void applyOfflineStats(LocalOfflineCharacterStats s) {
+        if (s == null || s.version != 1) return;
+        sucManh = Math.max(0L, s.sucManh);
+        theLuc = Math.max(0, s.theLuc);
+        HpGoc = Math.max(1, s.hpGoc);
+        KiGoc = Math.max(1, s.kiGoc);
+        HpNhanVat = Math.max(1f, s.hpToiDa);
+        KiNhanVat = Math.max(1f, s.kiToiDa);
+        HpHienTai = Math.max(0f, Math.min(s.hpHienTai, HpNhanVat));
+        KiHienTai = Math.max(0f, Math.min(s.kiHienTai, KiNhanVat));
+        SucDanhGoc = Math.max(0, s.sucDanhGoc);
+        SucDanhNhanVat = Math.max(0f, s.sucDanh);
+        GiapGoc = Math.max(0, s.giapGoc);
+        GiapNhanVat = Math.max(0, s.giap);
+        ChiMangGoc = Math.max(0, s.chiMangGoc);
+        ChiMangNhanVat = Math.max(0, s.chiMang);
+        SatThuongChiMang = Math.max(0, s.satThuongChiMang);
+        GiamSatThuongNhanVat = Math.max(0, s.giamSatThuong);
+        TiemNangNhanVat = Math.max(0L, s.tiemNang);
+        DiemSoiDongNhanVat = Math.max(0, s.diemSoiDong);
+        capcaydau = Math.max(0, s.capCayDau);
+        soDauThan = Math.max(0, s.soDauThan);
+        vang = Math.max(0L, s.vang);
+        ngoc = Math.max(0L, s.ngoc);
+        if (s.capBac != null && !s.capBac.trim().isEmpty()) capBac = s.capBac;
+        if (s.capSkill != null && s.capSkill.length == 9) {
+            CapSkill1 = Math.max(0, s.capSkill[0]);
+            CapSkill2 = Math.max(0, s.capSkill[1]);
+            CapSkill3 = Math.max(0, s.capSkill[2]);
+            CapSkill4 = Math.max(0, s.capSkill[3]);
+            CapSkill5 = Math.max(0, s.capSkill[4]);
+            CapSkill6 = Math.max(0, s.capSkill[5]);
+            CapSkill7 = Math.max(0, s.capSkill[6]);
+            CapSkill8 = Math.max(0, s.capSkill[7]);
+            CapSkill9 = Math.max(0, s.capSkill[8]);
+        }
     }
 
     // chi so chinh
