@@ -84,7 +84,7 @@ public class ManHinhKhoiDong implements Screen {
         logochu1  = new Texture("hud/giaodienngoai/chung/logochu1.png");
         logochu2  = new Texture("hud/giaodienngoai/chung/logochu2.png");
         nen       = new Texture("hud/giaodienngoai/chung/nen.png");
-        new Thread(this::checkUpdate).start();
+        if (com.dang.dragonboy.du_lieu.State_Management.isOfflineMode()) {\n            // Local single-player builds never contact the desktop/online updater.\n            updateChecked = true;\n        } else {\n            new Thread(this::checkUpdate).start();\n        }
 
         if (DEBUG_DOWNLOAD_UI) {
             serverVersion = "v2.8.9";
