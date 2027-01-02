@@ -26,16 +26,6 @@ public class ManHinhKhoiDong implements Screen {
     private BitmapFont font, fontTo;
     private float thoiGian = 0f;
 
-    // fields update
-    private volatile boolean updateChecked = false;
-    private volatile boolean needUpdate = false;
-    private volatile boolean isDownloading = false;
-    private volatile float downloadProgress = 0f;
-    private String downloadUrl = null;
-    private String serverVersion = null;
-    private String localVersion = null;
-    private static final float TIMEOUT_CHECK = 8f;
-
     // ── Text cycling ──
     private float textTimer = 0f;
     private int textIndex = 0;
@@ -53,9 +43,6 @@ public class ManHinhKhoiDong implements Screen {
         "Hãy nghỉ ngơi 10 phút sau mỗi giờ chơi.",
         "Cập nhật thường xuyên để có trải nghiệm tốt nhất.",
     };
-
-    // Cho DEV
-    private static final boolean DEBUG_DOWNLOAD_UI = false;
 
     public ManHinhKhoiDong(Main game) {
         this.game = game;
@@ -84,26 +71,6 @@ public class ManHinhKhoiDong implements Screen {
         logochu1  = new Texture("hud/giaodienngoai/chung/logochu1.png");
         logochu2  = new Texture("hud/giaodienngoai/chung/logochu2.png");
         nen       = new Texture("hud/giaodienngoai/chung/nen.png");
-        if (com.dang.dragonboy.du_lieu.State_Management.isOfflineMode()) {
-            // Local single-player builds never contact the desktop/online updater.
-            updateChecked = true;
-        } else {
-            new Thread(this::checkUpdate).start();
-        }
-
-        if (DEBUG_DOWNLOAD_UI) {
-            serverVersion = "v2.8.9";
-            isDownloading = true;
-            // Giả lập progress tăng dần
-            new Thread(() -> {
-                try {
-                    while (downloadProgress < 1f) {
-                        downloadProgress += 0.01f;
-                        Thread.sleep(500); // tăng 1% mỗi 500ms
-                    }
-                } catch (InterruptedException ignored) {}
-            }).start();
-        }
     }
 
     @Override
@@ -126,86 +93,9 @@ public class ManHinhKhoiDong implements Screen {
         batch.setColor(1f, 1f, 1f, 1f);
         batch.end();
 
-        // ── Vẽ progress bar khi đang download ────────────────────────
-        if (isDownloading) {
-            float barX      = 100f;
-            float barY      = 50f;
-            float barWidth  = QuanLyCamera.VIRTUAL_WIDTH - 200f;
-            float barHeight = 20f;
-
-            shapeRenderer.setProjectionMatrix(camManager.uiCamera.combined);
-            shapeRenderer.begin(ShapeRenderer.ShapeType.Filled);
-            shapeRenderer.setColor(0.3f, 0.3f, 0.3f, 1f);
-            shapeRenderer.rect(barX, barY, barWidth, barHeight);
-            shapeRenderer.setColor(0f, 0.8f, 0.2f, 1f);
-            shapeRenderer.rect(barX, barY, barWidth * downloadProgress, barHeight);
-            shapeRenderer.end();
-
-            // Chuẩn bị nội dung dòng fade
-            // textIndex=0 → hiện header, sau đó mới chạy tips
-            String fadeText = (textIndex == 0)
-                ? "Đang tải phiên bản " + serverVersion + "..."
-                : TIPS[textIndex - 1];
-
-            // Cập nhật cycling
-            textTimer += delta;
-            if (!fadingOut && textTimer >= SHOW_TIME) {
-                fadingOut = true;
-                textTimer = 0f;
-            }
-            if (fadingOut) {
-                textAlpha = 1f - (textTimer / FADE_TIME);
-                if (textTimer >= FADE_TIME) {
-                    fadingOut = false;
-                    textTimer = 0f;
-                    textAlpha = 1f;
-                    textIndex = (textIndex + 1) % (TIPS.length + 1); // +1 cho slot header
-                }
-            }
-
-            batch.begin();
-
-            // % cố định phía trên bar
-            fontTo.setColor(0f, 0f, 0f, 1f);
-            String pct = "DOWNLOAD NEW VERSION - HAI DANG GAME... " +(int)(downloadProgress * 100) + "%";
-            GlyphLayout pctLayout = new GlyphLayout(fontTo, pct);
-            fontTo.draw(batch, pct,
-                (QuanLyCamera.VIRTUAL_WIDTH - pctLayout.width) / 2f, barY + 48f);
-
-            // Dòng fade bên dưới bar
-            font.setColor(0.2f, 0.2f, 0.2f, textAlpha);
-            GlyphLayout fadeLayout = new GlyphLayout(font, fadeText);
-            font.draw(batch, fadeText,
-                (QuanLyCamera.VIRTUAL_WIDTH - fadeLayout.width) / 2f, barY - 20f);
-
-            font.setColor(1f, 1f, 1f, 1f);
-            batch.end();
-        }
-
-        // ── Chuyển màn hình: đủ 3s + không download + (đã check xong HOẶC timeout 8s) ──
-        if (thoiGian > 3f && !isDownloading && !needUpdate
-            && (updateChecked || thoiGian > TIMEOUT_CHECK)) { // ← FIX BUG 1
+        if (thoiGian > 3f) {
             game.setScreen(new ManHinhSplash(game));
         }
-
-        // ── Kích hoạt download khi phát hiện có update ───────────────
-        if (updateChecked && needUpdate && !isDownloading) {
-            needUpdate = false;
-            isDownloading = true;
-
-            new Thread(() -> {
-                try {
-                    System.out.println("Downloading new version...");
-                    downloadNewJar(downloadUrl);
-                    startNewJar();
-                    Gdx.app.exit();
-                } catch (Exception e) {
-                    e.printStackTrace();
-                    isDownloading = false;
-                }
-            }).start();
-        }
-    }
 
     @Override public void resize(int width, int height) {
         camManager.resize(width, height);
@@ -227,130 +117,4 @@ public class ManHinhKhoiDong implements Screen {
         nen.dispose();
     }
 
-    private void checkUpdate() {
-        try {
-            java.nio.file.Path path = java.nio.file.Paths.get("app/version.txt");
-            localVersion = java.nio.file.Files.exists(path)
-                ? java.nio.file.Files.readString(path).trim()
-                : "dev";
-
-            java.net.URL url = new java.net.URL(
-                "https://raw.githubusercontent.com/DANG-PH/NRO_ONLINE/master/version.json");
-            java.io.BufferedReader reader =
-                new java.io.BufferedReader(new java.io.InputStreamReader(url.openStream()));
-            String json = reader.lines().collect(java.util.stream.Collectors.joining());
-
-            org.json.JSONObject obj = new org.json.JSONObject(json);
-            serverVersion = obj.getString("version");
-            downloadUrl   = obj.getString("jar");
-
-            if (!localVersion.equals("dev") && !serverVersion.equals(localVersion)) {
-                needUpdate = true;
-            } else {
-                System.out.println("VERSION DEV - bỏ qua update");
-            }
-        } catch (Exception e) {
-            e.printStackTrace();
-        }
-        updateChecked = true;
-    }
-
-    private void downloadNewJar(String urlStr) throws Exception {
-        // ── Follow redirect (GitHub Releases trả về HTTP 302) ────────
-        java.net.HttpURLConnection connection =
-            (java.net.HttpURLConnection) new java.net.URL(urlStr).openConnection();
-        connection.setInstanceFollowRedirects(true);
-        connection.setRequestProperty("User-Agent", "Mozilla/5.0");
-        connection.connect();
-
-        int fileSize = connection.getContentLength(); // -1 nếu server không trả về
-        java.io.InputStream in = connection.getInputStream();
-        java.nio.file.Path newJar = java.nio.file.Paths.get("app/nro_new.jar");
-
-        // ── Tải từng chunk, cập nhật progress ────────────────────────
-        try (java.io.OutputStream out = java.nio.file.Files.newOutputStream(newJar)) {
-            byte[] buffer = new byte[8192];
-            long downloaded = 0;
-            int bytesRead;
-            while ((bytesRead = in.read(buffer)) != -1) {
-                out.write(buffer, 0, bytesRead);
-                downloaded += bytesRead;
-                if (fileSize > 0) {
-                    downloadProgress = (float) downloaded / fileSize; // render() đọc liên tục
-                }
-            }
-        }
-        in.close();
-
-        // ── Kiểm tra file tải về có đủ kích thước không ──────────────
-        long downloadedSize = java.nio.file.Files.size(newJar);
-        if (fileSize > 0 && downloadedSize < fileSize * 0.99) {
-            // Xóa file lỗi, ném exception → catch bên render() → isDownloading = false
-            java.nio.file.Files.deleteIfExists(newJar);
-            throw new Exception("Download không hoàn chỉnh: " + downloadedSize + "/" + fileSize + " bytes");
-        }
-
-        downloadProgress = 1f; // đảm bảo hiện 100% trước khi thoát
-    }
-
-    private void startNewJar() throws Exception {
-        String os = System.getProperty("os.name").toLowerCase();
-        String jarName = "NgocRongOnline-1.0.0.jar";
-
-        if (os.contains("win")) {
-            String script =
-                "@echo off\r\n" +
-                    "cd /d \"%~dp0\"\r\n" +
-                    "cd ..\r\n" +
-
-                    // Kill đúng PID từ file
-                    "if exist \"app\\app.pid\" (\r\n" +
-                    "    set /p OLD_PID=<\"app\\app.pid\"\r\n" +
-                    "    taskkill /PID %OLD_PID% /F >nul 2>&1\r\n" +
-                    "    del \"app\\app.pid\"\r\n" +
-                    ")\r\n" +
-                    "timeout /t 2 /nobreak > nul\r\n" +
-
-                    // Vòng lặp chờ xóa được jar cũ
-                    ":waitloop\r\n" +
-                    "del /f /q \"app\\" + jarName + "\" 2>nul\r\n" +
-                    "if exist \"app\\" + jarName + "\" (\r\n" +
-                    "    timeout /t 1 /nobreak > nul\r\n" +
-                    "    goto waitloop\r\n" +
-                    ")\r\n" +
-
-                    "rename \"app\\nro_new.jar\" \"" + jarName + "\"\r\n" +
-                    "(echo " + serverVersion + ")> \"app\\version.txt\"\r\n" +
-                    "start \"\" runtime\\bin\\javaw -jar \"app\\" + jarName + "\"\r\n" +
-                    "del \"%~f0\"\r\n";
-
-            java.nio.file.Path scriptPath = java.nio.file.Paths.get("app/updater.bat");
-            java.nio.file.Files.writeString(scriptPath, script);
-            new ProcessBuilder("cmd", "/c", scriptPath.toAbsolutePath().toString()).start();
-
-        } else {
-            String script =
-                "#!/bin/bash\n" +
-                    "cd \"$(dirname \"$0\")/..\"\n" +
-
-                    // Kill đúng PID từ file
-                    "if [ -f \"app/app.pid\" ]; then\n" +
-                    "    kill -9 $(cat app/app.pid) 2>/dev/null\n" +
-                    "    rm -f app/app.pid\n" +
-                    "fi\n" +
-                    "sleep 1\n" +
-
-                    // Xóa và thay thế
-                    "rm -f \"app/" + jarName + "\"\n" +
-                    "mv \"app/nro_new.jar\" \"app/" + jarName + "\"\n" +
-                    "echo '" + serverVersion + "' > app/version.txt\n" +
-                    "runtime/bin/java -jar \"app/" + jarName + "\" &\n" +
-                    "rm -- \"$0\"\n";
-
-            java.nio.file.Path scriptPath = java.nio.file.Paths.get("app/updater.sh");
-            java.nio.file.Files.writeString(scriptPath, script);
-            scriptPath.toFile().setExecutable(true);
-            new ProcessBuilder("bash", "app/updater.sh").start();
-        }
-    }
 }
