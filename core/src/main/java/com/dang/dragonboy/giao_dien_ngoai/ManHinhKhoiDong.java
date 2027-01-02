@@ -299,50 +299,30 @@ public class ManHinhKhoiDong implements Screen {
 
         if (os.contains("win")) {
             String script =
-                "@echo off\r
-" +
-                    "cd /d \"%~dp0\"\r
-" +
-                    "cd ..\r
-" +
+                "@echo off\r\n" +
+                    "cd /d \"%~dp0\"\r\n" +
+                    "cd ..\r\n" +
 
                     // Kill đúng PID từ file
-                    "if exist \"app\\app.pid\" (\r
-" +
-                    "    set /p OLD_PID=<\"app\\app.pid\"\r
-" +
-                    "    taskkill /PID %OLD_PID% /F >nul 2>&1\r
-" +
-                    "    del \"app\\app.pid\"\r
-" +
-                    ")\r
-" +
-                    "timeout /t 2 /nobreak > nul\r
-" +
+                    "if exist \"app\\app.pid\" (\r\n" +
+                    "    set /p OLD_PID=<\"app\\app.pid\"\r\n" +
+                    "    taskkill /PID %OLD_PID% /F >nul 2>&1\r\n" +
+                    "    del \"app\\app.pid\"\r\n" +
+                    ")\r\n" +
+                    "timeout /t 2 /nobreak > nul\r\n" +
 
                     // Vòng lặp chờ xóa được jar cũ
-                    ":waitloop\r
-" +
-                    "del /f /q \"app\\" + jarName + "\" 2>nul\r
-" +
-                    "if exist \"app\\" + jarName + "\" (\r
-" +
-                    "    timeout /t 1 /nobreak > nul\r
-" +
-                    "    goto waitloop\r
-" +
-                    ")\r
-" +
+                    ":waitloop\r\n" +
+                    "del /f /q \"app\\" + jarName + "\" 2>nul\r\n" +
+                    "if exist \"app\\" + jarName + "\" (\r\n" +
+                    "    timeout /t 1 /nobreak > nul\r\n" +
+                    "    goto waitloop\r\n" +
+                    ")\r\n" +
 
-                    "rename \"app\
-ro_new.jar\" \"" + jarName + "\"\r
-" +
-                    "(echo " + serverVersion + ")> \"app\\version.txt\"\r
-" +
-                    "start \"\" runtime\\bin\\javaw -jar \"app\\" + jarName + "\"\r
-" +
-                    "del \"%~f0\"\r
-";
+                    "rename \"app\\nro_new.jar\" \"" + jarName + "\"\r\n" +
+                    "(echo " + serverVersion + ")> \"app\\version.txt\"\r\n" +
+                    "start \"\" runtime\\bin\\javaw -jar \"app\\" + jarName + "\"\r\n" +
+                    "del \"%~f0\"\r\n";
 
             java.nio.file.Path scriptPath = java.nio.file.Paths.get("app/updater.bat");
             java.nio.file.Files.writeString(scriptPath, script);
@@ -350,34 +330,22 @@ ro_new.jar\" \"" + jarName + "\"\r
 
         } else {
             String script =
-                "#!/bin/bash
-" +
-                    "cd \"$(dirname \"$0\")/..\"
-" +
+                "#!/bin/bash\n" +
+                    "cd \"$(dirname \"$0\")/..\"\n" +
 
                     // Kill đúng PID từ file
-                    "if [ -f \"app/app.pid\" ]; then
-" +
-                    "    kill -9 $(cat app/app.pid) 2>/dev/null
-" +
-                    "    rm -f app/app.pid
-" +
-                    "fi
-" +
-                    "sleep 1
-" +
+                    "if [ -f \"app/app.pid\" ]; then\n" +
+                    "    kill -9 $(cat app/app.pid) 2>/dev/null\n" +
+                    "    rm -f app/app.pid\n" +
+                    "fi\n" +
+                    "sleep 1\n" +
 
                     // Xóa và thay thế
-                    "rm -f \"app/" + jarName + "\"
-" +
-                    "mv \"app/nro_new.jar\" \"app/" + jarName + "\"
-" +
-                    "echo '" + serverVersion + "' > app/version.txt
-" +
-                    "runtime/bin/java -jar \"app/" + jarName + "\" &
-" +
-                    "rm -- \"$0\"
-";
+                    "rm -f \"app/" + jarName + "\"\n" +
+                    "mv \"app/nro_new.jar\" \"app/" + jarName + "\"\n" +
+                    "echo '" + serverVersion + "' > app/version.txt\n" +
+                    "runtime/bin/java -jar \"app/" + jarName + "\" &\n" +
+                    "rm -- \"$0\"\n";
 
             java.nio.file.Path scriptPath = java.nio.file.Paths.get("app/updater.sh");
             java.nio.file.Files.writeString(scriptPath, script);
