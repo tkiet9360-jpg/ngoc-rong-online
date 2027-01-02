@@ -42,6 +42,7 @@ public final class LocalOfflineBootstrap {
         }
 
         State_Management.setOfflineMode(true);
+        State_Management.setRole("OWNER_ADMIN");
         State_Management.setUserResponse(localUser);
         State_Management.setToken(null);
         return true;
