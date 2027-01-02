@@ -82,6 +82,7 @@ public class VeHUD {
     private HUDRuongDo ruongDo;
 
     private DuLieuNguoiChoi duLieuNguoiChoi;
+    private boolean offlineDeathNotified = false;
     public QuanLyCamera camManager;
 
     public Texture thanhhpnv, thanhkinv;
@@ -1470,7 +1471,28 @@ public class VeHUD {
             }
         }
     }
+    private void updateOfflineMonsterAttacks(float delta) {
+        if (!State_Management.isOfflineMode() || mapHienTai == null || nhanVat == null
+                || duLieuNguoiChoi == null) return;
+        com.dang.dragonboy.du_lieu.LocalOfflineCombat.Monster[] monsters =
+                mapHienTai.getOfflineMonsters();
+        if (monsters == null) return;
+        for (com.dang.dragonboy.du_lieu.LocalOfflineCombat.Monster monster : monsters) {
+            if (monster == null || monster.isDefeated()) continue;
+            float damage = monster.tryAttack(nhanVat.getX(), nhanVat.getY(), delta);
+            if (damage > 0f) {
+                duLieuNguoiChoi.giamHpHienTai(damage);
+                setTinNhanPet(monster.name + " tấn công! -" + (int) damage + " HP", 1.4f);
+                if (duLieuNguoiChoi.getHpHienTai() <= 0f && !offlineDeathNotified) {
+                    offlineDeathNotified = true;
+                    setTinNhanPet("Bạn đã kiệt sức. Hãy hồi HP trước khi tiếp tục.", 3f);
+                }
+            }
+        }
+    }
+
     public void update(float delta) {
+        updateOfflineMonsterAttacks(delta);
         //Gd 2 nguoi choi
         if (timeChapNhanGiaoDich > 0f) {
             timeChapNhanGiaoDich -= delta;
