@@ -40,7 +40,9 @@ public class GameSocketGo {
     private static final int MAX_RETRY = 5;
 
     // CONFIG: đổi thành URL Go server thật khi deploy
-    private static final String GO_WS_URL = AppConfig.get("ws.go.url");
+    private static String getGoWsUrl() {
+        return State_Management.isOfflineMode() ? "" : AppConfig.get("ws.go.url");
+    }
     // Production: "wss://ws-go.dangpham.id.vn/ws-game"
 
     // ---------- Clock sync ----------
@@ -75,6 +77,7 @@ public class GameSocketGo {
      * Connect tới Go server. Gọi SAU KHI Socket.IO connect thành công và đã có gameSessionId.
      */
     public static void connect(String token) {
+        if (State_Management.isOfflineMode()) return;
         if (isConnected()) return;
         if (isReconnecting) return;
 
@@ -82,7 +85,7 @@ public class GameSocketGo {
             isManualDisconnect = false;
             handshakeOk = false;
 
-            URI uri = new URI(GO_WS_URL);
+            URI uri = new URI(getGoWsUrl());
             client = new WebSocketClient(uri) {
                 @Override
                 public void onOpen(ServerHandshake handshake) {
@@ -159,6 +162,7 @@ public class GameSocketGo {
     }
 
     public static boolean isConnected() {
+        if (State_Management.isOfflineMode()) return false;
         return client != null && client.isOpen() && handshakeOk;
     }
 
@@ -228,7 +232,7 @@ public class GameSocketGo {
      *   - chanPath → setChanField() vì "chan" là keyword Go trong proto
      */
     public static void guiPlayerMove(NhanVat nhanVat) {
-        if (!isConnected()) return;
+        if (State_Management.isOfflineMode() || !isConnected()) return;
 
         try {
             String mapId = State_Management.getCurrentMap();
