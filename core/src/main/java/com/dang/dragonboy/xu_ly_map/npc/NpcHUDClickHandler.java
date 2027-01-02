@@ -30,6 +30,12 @@ public class NpcHUDClickHandler {
             case "thay_hieu":
                 click_thay_hieu(npc, veHUD, duLieuNguoiChoi, nhanVat, x, y);
                 break;
+            case "ong_gohan":
+                // Offline: Ông Gôhan là NPC hướng dẫn tại nhà, không dùng UI/dịch vụ máy chủ.
+                veHUD.setTinNhanPet("Ông Gôhan: Chào con! Hãy luyện tập và khám phá Trái Đất nhé.", 4f);
+                veHUD.daClickVaoNpc = false;
+                veHUD.vuaThoatNpc = true;
+                break;
         }
     }
 
