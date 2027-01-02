@@ -25,6 +25,7 @@ public class GameSocket {
     public static int retryCount = 0;
 
     public static void connect(String token) {
+        if (State_Management.isOfflineMode()) return;
         if (isConnected()) return;
         if (isReconnecting) return;
 
@@ -278,10 +279,12 @@ public class GameSocket {
     }
 
     public static boolean isConnected() {
+        if (State_Management.isOfflineMode()) return false;
         return socket != null && socket.connected();
     }
 
     public static void guiSetMap(String oldMap, String newMap, NhanVat nhanVat) {
+        if (State_Management.isOfflineMode()) return;
         try {
             JSONObject data = new JSONObject();
             data.put("oldMap", oldMap);
@@ -314,6 +317,7 @@ public class GameSocket {
 
 
     public static void guiPlayerMove(NhanVat nhanVat) throws Exception {
+        if (State_Management.isOfflineMode()) return;
         if (PlayerState.modServer == MOD_SERVER.NESTJS) {
             // Cách cho NestJS + socketIO + json
             JSONObject data = new JSONObject();
@@ -352,6 +356,7 @@ public class GameSocket {
     public static final String FIELD_AURA     = "auraDung";
 
     public static void guiCosmetic(String field, String maItem) throws Exception {
+        if (State_Management.isOfflineMode()) return;
         JSONObject data = new JSONObject();
         data.put("field", field);
         data.put("value", maItem);
@@ -359,12 +364,14 @@ public class GameSocket {
     }
 
     public static void guiCancelCosmetic(String field) throws Exception {
+        if (State_Management.isOfflineMode()) return;
         JSONObject data = new JSONObject();
         data.put("field", field);
         socket.emit("cancel-cosmetic", data);
     }
 
     public static void guiChat(String tinNhan) throws Exception {
+        if (State_Management.isOfflineMode()) return;
         JSONObject data = new JSONObject();
         data.put("message", tinNhan);
 
@@ -372,6 +379,7 @@ public class GameSocket {
     }
 
     public static void guiNotification(String tinNhan) throws Exception {
+        if (State_Management.isOfflineMode()) return;
         JSONObject data = new JSONObject();
         data.put("tinNhan", tinNhan);
 
@@ -379,6 +387,7 @@ public class GameSocket {
     }
 
     public static void guiUocRongThan(String ngocRongUoc) {
+        if (State_Management.isOfflineMode()) return;
         try {
             JSONObject data = new JSONObject();
             data.put("ngocRongUoc", ngocRongUoc);
@@ -390,6 +399,7 @@ public class GameSocket {
     }
 
     public static void guiUocXongRongThan() {
+        if (State_Management.isOfflineMode()) return;
         try {
             socket.emit("uoc-xong");
         } catch (Exception e) {
@@ -398,6 +408,7 @@ public class GameSocket {
     }
 
     public static void guiReqTradeItem(int targetId) throws Exception {
+        if (State_Management.isOfflineMode()) return;
         JSONObject data = new JSONObject();
         data.put("targetId", targetId);
 
@@ -405,6 +416,7 @@ public class GameSocket {
     }
 
     public static void tradeAccept(int fromUserId) throws Exception {
+        if (State_Management.isOfflineMode()) return;
         JSONObject data = new JSONObject();
         data.put("fromUserId", fromUserId);
 
@@ -412,6 +424,7 @@ public class GameSocket {
     }
 
     public static void tradeCancel(int withUserId) throws Exception {
+        if (State_Management.isOfflineMode()) return;
         JSONObject data = new JSONObject();
         data.put("withUserId", withUserId);
 
@@ -419,6 +432,7 @@ public class GameSocket {
     }
 
     public static void tradeOfferAdd(int withUserId, String itemUuid) throws Exception {
+        if (State_Management.isOfflineMode()) return;
         JSONObject data = new JSONObject();
         data.put("withUserId", withUserId);
         data.put("itemUuid", itemUuid);
@@ -427,6 +441,7 @@ public class GameSocket {
     }
 
     public static void tradeOfferRemove(int withUserId, String itemUuid) throws Exception {
+        if (State_Management.isOfflineMode()) return;
         JSONObject data = new JSONObject();
         data.put("withUserId", withUserId);
         data.put("itemUuid", itemUuid);
@@ -435,6 +450,7 @@ public class GameSocket {
     }
 
     public static void tradeLock(int withUserId) throws Exception {
+        if (State_Management.isOfflineMode()) return;
         KhungGiaoDich.textNutGiaoDich = "Đợi...";
         JSONObject data = new JSONObject();
         data.put("withUserId", withUserId);
@@ -443,6 +459,7 @@ public class GameSocket {
     }
 
     public static void tradeCheck(int withUserId) throws Exception {
+        if (State_Management.isOfflineMode()) return;
         DuLieuNguoiChoi duLieuNguoiChoi = State_Management.getDuLieuNguoiChoi();
         JSONObject data = new JSONObject();
         data.put("withUserId", withUserId);
@@ -452,6 +469,7 @@ public class GameSocket {
     }
 
     public static void tradeConfirm(int withUserId) throws Exception {
+        if (State_Management.isOfflineMode()) return;
         DuLieuNguoiChoi duLieuNguoiChoi = State_Management.getDuLieuNguoiChoi();
         JSONObject data = new JSONObject();
         data.put("withUserId", withUserId);
@@ -460,6 +478,7 @@ public class GameSocket {
     }
 
     public static void addItem(int tmpId, Item item, String viTri) throws Exception {
+        if (State_Management.isOfflineMode()) return;
         ItemCanLuu converted = State_Management.getDuLieuNguoiChoi().convertItem(item, viTri);
 
         Gson gson = new Gson();
@@ -473,6 +492,7 @@ public class GameSocket {
     }
 
     public static void useSkill(String skillId, int timeSkill) throws Exception {
+        if (State_Management.isOfflineMode()) return;
         JSONObject data = new JSONObject();
         data.put("skillId", skillId);
         data.put("timeSkill", timeSkill);
@@ -481,6 +501,7 @@ public class GameSocket {
     }
 
     public static void cancelSkill(String skillId) throws Exception {
+        if (State_Management.isOfflineMode()) return;
         JSONObject data = new JSONObject();
         data.put("skillId", skillId);
 
