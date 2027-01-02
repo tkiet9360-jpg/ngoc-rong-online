@@ -1483,6 +1483,7 @@ public class VeHUD {
         if (monsters == null) return;
         for (com.dang.dragonboy.du_lieu.LocalOfflineCombat.Monster monster : monsters) {
             if (monster == null || monster.isDefeated()) continue;
+            monster.updateMovement(nhanVat.getX(), nhanVat.getY(), delta);
             float damage = monster.tryAttack(nhanVat.getX(), nhanVat.getY(), delta);
             if (damage > 0f) {
                 duLieuNguoiChoi.giamHpHienTai(damage);
