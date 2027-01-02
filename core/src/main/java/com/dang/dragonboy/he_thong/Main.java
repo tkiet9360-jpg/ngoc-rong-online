@@ -102,7 +102,7 @@ public class Main extends Game {
                     duLieu.themItemVaoHanhTrangNoSave(item); // rồi trả về hành trang
                 }
 
-                if (duLieu.veHUD.dangGiaoDich) {
+                if (!State_Management.isOfflineMode() && duLieu.veHUD.dangGiaoDich) {
                     try {
                         GameSocket.tradeCancel(duLieu.veHUD.playerGiaoDich.userId);
                     } catch (Exception e) {
@@ -142,8 +142,8 @@ public class Main extends Game {
                     }
                 }
 
-                // Gửi lên backend
-                new Thread(() -> {
+                // Chỉ đồng bộ lên backend ở chế độ online.
+                if (!State_Management.isOfflineMode()) new Thread(() -> {
                     List<ItemCanLuu> listItem =
                         ApiItemService.saveItems(allItems);
 
@@ -171,7 +171,7 @@ public class Main extends Game {
                     deTuTheoUser.sucManh = State_Management.getDuLieuNguoiChoi().deTu.getSucManh();
                     currentUser.deTu = deTuTheoUser;
                 }
-                ApiService.saveGameAsync(currentUser);
+                if (!State_Management.isOfflineMode()) ApiService.saveGameAsync(currentUser);
             }
         }
 
@@ -179,7 +179,7 @@ public class Main extends Game {
             assetManager.dispose();
         }
 
-        if (GameSocket.isConnected()) {
+        if (!State_Management.isOfflineMode() && GameSocket.isConnected()) {
             System.out.println("🔌 Disconnect socket before exit");
             GameSocket.disconnect();
         }
