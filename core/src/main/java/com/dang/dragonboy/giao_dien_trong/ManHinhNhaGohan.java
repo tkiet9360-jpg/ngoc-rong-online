@@ -122,6 +122,11 @@ public class ManHinhNhaGohan implements Screen {
                 hanhtinh, nhanvat
             );
             nhanVat = haidang;
+            if (State_Management.isOfflineMode()) {
+                nhanVat.applyOfflineStats(
+                    com.dang.dragonboy.du_lieu.LocalOfflineStorage.loadCharacterStats()
+                );
+            }
             nhanVat.setTen(tenNhanVat); // set tên nhân vật trong nhanvat.java
             hudRenderer.setNhanVat(nhanVat);// load cái này để đổi avt theo ct
             hudRenderer.setCamera(camManager);
