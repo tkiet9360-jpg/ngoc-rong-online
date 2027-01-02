@@ -876,7 +876,7 @@ public class VeHUD {
 
     public void render(SpriteBatch batch) {
         Gdx.input.setOnscreenKeyboardVisible(coOnhapDangDuocChon());
-        if (State_Management.isForceLogout()) {
+        if (!State_Management.isOfflineMode() && State_Management.isForceLogout()) {
             Gdx.input.setInputProcessor(null);
             // 1. Ngắt WS TRƯỚC TIÊN — trước khi làm bất cứ điều gì khác
             GameSocket.reset();
@@ -893,13 +893,13 @@ public class VeHUD {
             Main game = State_Management.game;
             game.setScreen(new ManHinhMenu(game, null, ManHinhMenu.TrangThai.FORCE_LOGOUT));
         }
-        if (GameSocket.isReconnecting || GameSocket.retryCount > 0) {
+        if (!State_Management.isOfflineMode() && (GameSocket.isReconnecting || GameSocket.retryCount > 0)) {
             batch.draw(anhThongBao, (QuanLyCamera.VIRTUAL_WIDTH - 740) / 2f, 85, 740, 168);
             font.setColor(83 / 255f, 41 / 255f, 5 / 255f, 1);
             layout.setText(font, "Kết nối thất bại, đang thử lại lần " + GameSocket.retryCount + "/" + GameSocket.MAX_RETRY);
             font.draw(batch, layout, (QuanLyCamera.VIRTUAL_WIDTH - layout.width) / 2, 180);
         }
-        if (GameSocket.retryCount == GameSocket.MAX_RETRY && !GameSocket.isManualDisconnect && !State_Management.isForceLogout()) {
+        if (!State_Management.isOfflineMode() && GameSocket.retryCount == GameSocket.MAX_RETRY && !GameSocket.isManualDisconnect && !State_Management.isForceLogout()) {
             GameSocket.reset();
             State_Management.setToken("");
             State_Management.setRefresh_token("");
