@@ -64,3 +64,10 @@ This document records code-level findings from the current `master` source. It i
 - `NhanVat` constructor also reads starting x/y from `State_Management.getUserResponse()`. Therefore the local profile class alone cannot boot a character; a complete local character bootstrap and map selection path are required.
 - Item restoration currently depends on constructing runtime `Item` objects (which allocate textures) and calling equipment helpers through `VeHUD`. A durable save format must store item data only and restore it after the HUD/assets are initialized.
 - Because the current constructors and startup path have these cross-dependencies, no speculative patch was made to `Main` or the gameplay screens. The online branch remains untouched.
+
+## Local identity compatibility bridge added
+
+- Added `UserResponse.createOfflineOwner(...)` to create the minimal local identity shape expected by legacy character code, with zero starting currency/power and an empty web-item list.
+- Added `LocalOfflineBootstrap.initialize(...)` to load/create the app-private owner profile, create that local `UserResponse`, install it in `State_Management`, and clear the online token.
+- These classes are currently an isolated bootstrap bridge. `Main.create()` has NOT yet been switched to call it, the splash/login/menu flow is NOT yet bypassed, and shutdown autosave/network calls are NOT yet isolated.
+- No compile, gameplay launch, offline-network-disabled test, or iPhone build has been run.
