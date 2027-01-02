@@ -4,6 +4,9 @@ import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.files.FileHandle;
 import com.google.gson.Gson;
 import com.dang.dragonboy.network.DTO.UserResponse;
+import com.dang.dragonboy.network.DTO.ItemCanLuu;
+import java.util.List;
+import java.util.ArrayList;
 
 /**
  * Stores the first-run local owner profile in the app-private LibGDX
@@ -68,6 +71,39 @@ public final class LocalOfflineStorage {
         } catch (Exception e) {
             System.err.println("Không thể lưu tiến trình offline: " + e.getMessage());
             return false;
+        }
+    }
+
+    /** Persists inventory/equipment/chest records as local JSON. */
+    public static synchronized boolean saveItems(List<ItemCanLuu> items) {
+        try {
+            FileHandle file = Gdx.files.local("DragonBoy/offline_items.json");
+            file.parent().mkdirs();
+            FileHandle temp = Gdx.files.local("DragonBoy/offline_items.json.tmp");
+            temp.writeString(GSON.toJson(items == null ? new ArrayList<ItemCanLuu>() : items), false, "UTF-8");
+            if (file.exists()) file.delete();
+            temp.moveTo(file);
+            return true;
+        } catch (Exception e) {
+            System.err.println("Không thể lưu hành trang offline: " + e.getMessage());
+            return false;
+        }
+    }
+
+    /** Loads local inventory records; an empty list is returned on first launch. */
+    public static synchronized List<ItemCanLuu> loadItems() {
+        FileHandle file = Gdx.files.local("DragonBoy/offline_items.json");
+        if (!file.exists()) return new ArrayList<>();
+        try {
+            ItemCanLuu[] items = GSON.fromJson(file.readString("UTF-8"), ItemCanLuu[].class);
+            List<ItemCanLuu> result = new ArrayList<>();
+            if (items != null) {
+                for (ItemCanLuu item : items) if (item != null) result.add(item);
+            }
+            return result;
+        } catch (Exception e) {
+            System.err.println("Không đọc được hành trang offline: " + e.getMessage());
+            return new ArrayList<>();
         }
     }
 
