@@ -1348,6 +1348,10 @@ public class VeHUD {
                             duLieuNguoiChoi.getSucDanhNhanVat(), 1f);
                     boolean defeated = monster.receiveDamage(damage);
                     if (defeated) {
+                        java.util.List<String> defeatedIds =
+                                com.dang.dragonboy.du_lieu.LocalOfflineStorage.loadDefeatedMonsterIds();
+                        if (!defeatedIds.contains(monster.id)) defeatedIds.add(monster.id);
+                        com.dang.dragonboy.du_lieu.LocalOfflineStorage.saveDefeatedMonsterIds(defeatedIds);
                         int reward = (int) Math.min(Integer.MAX_VALUE, monster.experienceReward);
                         duLieuNguoiChoi.tangTiemNang(reward);
                         setTinNhanPet("Đã hạ " + monster.name + "! +" + reward + " tiềm năng", 2.5f);
