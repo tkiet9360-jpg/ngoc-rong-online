@@ -74,6 +74,39 @@ public final class LocalOfflineStorage {
         }
     }
 
+    private static final String DEFEATED_MONSTERS_PATH = "DragonBoy/offline_defeated_monsters.json";
+
+    /** Saves defeated local monster IDs so re-entering a map cannot farm the same reward. */
+    public static synchronized boolean saveDefeatedMonsterIds(List<String> ids) {
+        try {
+            FileHandle file = Gdx.files.local(DEFEATED_MONSTERS_PATH);
+            file.parent().mkdirs();
+            FileHandle temp = Gdx.files.local(DEFEATED_MONSTERS_PATH + ".tmp");
+            temp.writeString(GSON.toJson(ids == null ? new ArrayList<String>() : ids), false, "UTF-8");
+            if (file.exists()) file.delete();
+            temp.moveTo(file);
+            return true;
+        } catch (Exception e) {
+            System.err.println("Không thể lưu trạng thái quái offline: " + e.getMessage());
+            return false;
+        }
+    }
+
+    /** Loads defeated local monster IDs. */
+    public static synchronized List<String> loadDefeatedMonsterIds() {
+        FileHandle file = Gdx.files.local(DEFEATED_MONSTERS_PATH);
+        if (!file.exists()) return new ArrayList<>();
+        try {
+            String[] ids = GSON.fromJson(file.readString("UTF-8"), String[].class);
+            List<String> result = new ArrayList<>();
+            if (ids != null) for (String id : ids) if (id != null && !id.trim().isEmpty()) result.add(id);
+            return result;
+        } catch (Exception e) {
+            System.err.println("Không đọc được trạng thái quái offline: " + e.getMessage());
+            return new ArrayList<>();
+        }
+    }
+
     /** Stores the character progression snapshot on the device. */
     public static synchronized boolean saveCharacterStats(LocalOfflineCharacterStats stats) {
         if (stats == null) return false;
