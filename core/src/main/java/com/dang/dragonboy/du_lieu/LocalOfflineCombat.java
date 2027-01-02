@@ -50,6 +50,12 @@ public final class LocalOfflineCombat {
         public boolean isDefeated() { return defeated; }
         public float getHpRatio() { return hp / maxHp; }
 
+        /** Restores a previously defeated local monster without granting rewards again. */
+        public void restoreDefeated() {
+            hp = 0f;
+            defeated = true;
+        }
+
         /** Returns true exactly once when this hit defeats the monster. */
         public boolean receiveDamage(float damage) {
             if (defeated || damage <= 0f || Float.isNaN(damage) || Float.isInfinite(damage)) return false;
