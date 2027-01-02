@@ -26,7 +26,9 @@ import com.dang.dragonboy.network.DTO.MusicServerData;
 import com.badlogic.gdx.files.FileHandle;
 
 public class ApiService {
-    private static final String BASE_URL = AppConfig.get("api.base.url");
+    private static String getBaseUrl() {
+        return State_Management.isOfflineMode() ? "" : AppConfig.get("api.base.url");
+    }
     private static final Gson gson = new Gson();
 
     // Nhiều hàm API bên dưới trả về null/false cho CẢ 2 trường hợp: sai tài khoản/mật khẩu (server
@@ -47,7 +49,7 @@ public class ApiService {
     public static boolean healthCheck() {
         if (State_Management.isOfflineMode()) return false;
         try {
-            URL url = new URL(BASE_URL + "/health");
+            URL url = new URL(getBaseUrl() + "/health");
             HttpURLConnection conn = (HttpURLConnection) url.openConnection();
             conn.setRequestMethod("GET");
             conn.setConnectTimeout(5000);
@@ -61,7 +63,7 @@ public class ApiService {
     public static TrangThaiApiGetBan isNotBanned(String token) {
         if (State_Management.isOfflineMode()) return null;
         try {
-            URL url = new URL(BASE_URL + "/auth/ban");
+            URL url = new URL(getBaseUrl() + "/auth/ban");
             HttpURLConnection conn = (HttpURLConnection) url.openConnection();
 
             conn.setRequestMethod("GET");
@@ -118,7 +120,7 @@ public class ApiService {
         if (State_Management.isOfflineMode()) return false;
         loiMangGanNhat = false;
         try {
-            URL url = new URL(BASE_URL + "/auth/register");
+            URL url = new URL(getBaseUrl() + "/auth/register");
             HttpURLConnection conn = (HttpURLConnection) url.openConnection();
             conn.setRequestMethod("POST");
 
@@ -153,7 +155,7 @@ public class ApiService {
         loiMangGanNhat = false;
         try {
             // === 1️⃣ GỬI REQUEST LOGIN ===
-            URL url = new URL(BASE_URL + "/auth/login");
+            URL url = new URL(getBaseUrl() + "/auth/login");
             HttpURLConnection conn = (HttpURLConnection) url.openConnection();
             conn.setRequestMethod("POST");
             conn.setRequestProperty("Content-Type", "application/json; charset=UTF-8");
@@ -214,7 +216,7 @@ public class ApiService {
         if (State_Management.isOfflineMode()) return null;
         loiMangGanNhat = false;
         try {
-            URL url = new URL(BASE_URL + "/auth/verify-otp");
+            URL url = new URL(getBaseUrl() + "/auth/verify-otp");
             HttpURLConnection conn = (HttpURLConnection) url.openConnection();
             conn.setRequestMethod("POST");
             conn.setRequestProperty("Content-Type", "application/json; charset=UTF-8");
@@ -278,7 +280,7 @@ public class ApiService {
         if (State_Management.isOfflineMode()) return null;
         loiMangGanNhat = false;
         try {
-            URL profileUrl = new URL(BASE_URL + "/user/profile/" + State_Management.getAuth_id());
+            URL profileUrl = new URL(getBaseUrl() + "/user/profile/" + State_Management.getAuth_id());
             HttpURLConnection conn = (HttpURLConnection) profileUrl.openConnection();
             conn.setRequestMethod("GET");
             conn.setRequestProperty("Authorization", "Bearer " + token);
@@ -379,7 +381,7 @@ public class ApiService {
     public static DeTuTheoUser getDeTu(String token) {
         if (State_Management.isOfflineMode()) return null;
         try {
-            URL profileUrl = new URL(BASE_URL + "/detu/de-tu/");
+            URL profileUrl = new URL(getBaseUrl() + "/detu/de-tu/");
             HttpURLConnection conn = (HttpURLConnection) profileUrl.openConnection();
             conn.setRequestMethod("GET");
             conn.setRequestProperty("Authorization", "Bearer " + token);
@@ -420,7 +422,7 @@ public class ApiService {
     public static String[] getProfileAuth(String token) {
         if (State_Management.isOfflineMode()) return null;
         try {
-            URL profileUrl = new URL(BASE_URL + "/auth/profile/" + State_Management.getAuth_id());
+            URL profileUrl = new URL(getBaseUrl() + "/auth/profile/" + State_Management.getAuth_id());
             HttpURLConnection conn = (HttpURLConnection) profileUrl.openConnection();
             conn.setRequestMethod("GET");
             conn.setRequestProperty("Authorization", "Bearer " + token);
@@ -501,7 +503,7 @@ public class ApiService {
 
             String jsonInput = gson.toJson(root);
 
-            URL url = new URL(BASE_URL + "/user/save-game");
+            URL url = new URL(getBaseUrl() + "/user/save-game");
             HttpURLConnection conn = (HttpURLConnection) url.openConnection();
             conn.setRequestMethod("PUT");
             conn.setRequestProperty("Content-Type", "application/json; charset=UTF-8");
@@ -535,7 +537,7 @@ public class ApiService {
 
             String jsonInput = gson.toJson(json);
 
-            URL url = new URL(BASE_URL + "/detu/save-game");
+            URL url = new URL(getBaseUrl() + "/detu/save-game");
             HttpURLConnection conn = (HttpURLConnection) url.openConnection();
             conn.setRequestMethod("PUT");
             conn.setRequestProperty("Content-Type", "application/json; charset=UTF-8");
@@ -567,7 +569,7 @@ public class ApiService {
                 JsonObject json = new JsonObject();
                 String jsonInput = gson.toJson(json);
 
-                URL url = new URL(BASE_URL + "/detu/create-de-tu");
+                URL url = new URL(getBaseUrl() + "/detu/create-de-tu");
                 HttpURLConnection conn = (HttpURLConnection) url.openConnection();
                 conn.setRequestMethod("POST");
                 conn.setRequestProperty("Content-Type", "application/json; charset=UTF-8");
@@ -600,7 +602,7 @@ public class ApiService {
     public static long[] getBalance() {
         if (State_Management.isOfflineMode()) return new long[]{0L, 0L};
         try {
-            URL url = new URL(BASE_URL + "/user/balance-web");
+            URL url = new URL(getBaseUrl() + "/user/balance-web");
             HttpURLConnection conn = (HttpURLConnection) url.openConnection();
             conn.setRequestMethod("GET");
             conn.setRequestProperty("Authorization", "Bearer " + State_Management.getToken());
@@ -632,7 +634,7 @@ public class ApiService {
     public static boolean useVangNapTuWeb(long amount) {
         if (State_Management.isOfflineMode()) return false;
         try {
-            URL url = new URL(BASE_URL + "/user/use-vang-web");
+            URL url = new URL(getBaseUrl() + "/user/use-vang-web");
             HttpURLConnection conn = (HttpURLConnection) url.openConnection();
             conn.setRequestMethod("POST");
             conn.setRequestProperty("X-HTTP-Method-Override", "PATCH");
@@ -671,7 +673,7 @@ public class ApiService {
     public static boolean useNgocNapTuWeb(long amount) {
         if (State_Management.isOfflineMode()) return false;
         try {
-            URL url = new URL(BASE_URL + "/user/use-ngoc-web");
+            URL url = new URL(getBaseUrl() + "/user/use-ngoc-web");
             HttpURLConnection conn = (HttpURLConnection) url.openConnection();
             conn.setRequestMethod("POST");
             conn.setRequestProperty("X-HTTP-Method-Override", "PATCH");
@@ -711,7 +713,7 @@ public class ApiService {
     public static List<Integer> getItemsWeb() {
         if (State_Management.isOfflineMode()) return new ArrayList<>();
         try {
-            URL url = new URL(BASE_URL + "/user/item-web");
+            URL url = new URL(getBaseUrl() + "/user/item-web");
             HttpURLConnection conn = (HttpURLConnection) url.openConnection();
             conn.setRequestMethod("GET");
             conn.setRequestProperty("Authorization", "Bearer " + State_Management.getToken());
@@ -756,7 +758,7 @@ public class ApiService {
         if (State_Management.isOfflineMode()) return new ArrayList<>();
         HttpURLConnection conn = null;
         try {
-            URL url = new URL(BASE_URL + "/user/use-item-web");
+            URL url = new URL(getBaseUrl() + "/user/use-item-web");
             conn = (HttpURLConnection) url.openConnection();
             conn.setRequestMethod("DELETE");
             conn.setRequestProperty("Content-Type", "application/json");
@@ -818,7 +820,7 @@ public class ApiService {
         try {
             String body = "{\"tokenFromGoogle\":\"" + idToken + "\"}";
 
-            URL url = new URL(BASE_URL + "/auth/login-google");
+            URL url = new URL(getBaseUrl() + "/auth/login-google");
             conn = (HttpURLConnection) url.openConnection();
             conn.setRequestMethod("POST");
             conn.setRequestProperty("Content-Type", "application/json");
@@ -875,7 +877,7 @@ public class ApiService {
         if (State_Management.isOfflineMode()) { if (onHoanThanh != null) onHoanThanh.accept(new ArrayList<>()); return; }
         new Thread(() -> {
             try {
-                URL url = new URL(BASE_URL +"/game-data/map/npcs?map_id=" + mapId);
+                URL url = new URL(getBaseUrl() +"/game-data/map/npcs?map_id=" + mapId);
                 HttpURLConnection conn = (HttpURLConnection) url.openConnection();
                 conn.setRequestMethod("GET");
                 conn.setConnectTimeout(5000);
@@ -924,7 +926,7 @@ public class ApiService {
         if (State_Management.isOfflineMode()) { if (onHoanThanh != null) onHoanThanh.accept(new ArrayList<>()); return; }
         new Thread(() -> {
             try {
-                URL url = new URL(BASE_URL + "/game-data/npc-shop?npc_base_id=" + npcBaseId);
+                URL url = new URL(getBaseUrl() + "/game-data/npc-shop?npc_base_id=" + npcBaseId);
                 HttpURLConnection conn = (HttpURLConnection) url.openConnection();
                 conn.setRequestMethod("GET");
                 conn.setConnectTimeout(5000);
@@ -1003,7 +1005,7 @@ public class ApiService {
         if (State_Management.isOfflineMode()) { if (onHoanThanh != null) onHoanThanh.accept(new ArrayList<>()); return; }
         new Thread(() -> {
             try {
-                URL url = new URL(BASE_URL + "/game-data/music");
+                URL url = new URL(getBaseUrl() + "/game-data/music");
                 HttpURLConnection conn = (HttpURLConnection) url.openConnection();
                 conn.setRequestMethod("GET");
                 conn.setConnectTimeout(5000);
