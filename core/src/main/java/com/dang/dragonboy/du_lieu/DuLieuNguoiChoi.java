@@ -882,28 +882,30 @@ public class DuLieuNguoiChoi {
             }
         }
 
-        //api du lieu
-        if (!State_Management.isOfflineMode() && timeCapNhatAPISaveDuLieu > 0) {
+        // Save locally in offline mode; synchronize only in online mode.
+        if (timeCapNhatAPISaveDuLieu > 0) {
             timeCapNhatAPISaveDuLieu -= Gdx.graphics.getDeltaTime();
             if (timeCapNhatAPISaveDuLieu <= 0) {
-                timeCapNhatAPISaveDuLieu = 20f; // sync data 20s/lần
+                timeCapNhatAPISaveDuLieu = 20f;
                 UserResponse currentUser = State_Management.getUserResponse();
-                currentUser.vang = vang;
-                currentUser.ngoc = ngoc;
-                currentUser.sucManh = sucManh;
-                currentUser.mapHienTai = veHUD.layTenMap();
-                currentUser.x = nhanVat.getX();
-                currentUser.y = nhanVat.getY();
-                if (this.coDeTu()) {
-                    currentUser.coDeTu = true;
-
-                    DeTuTheoUser deTuTheoUser = new DeTuTheoUser();
-
-                    deTuTheoUser.sucManh = this.deTu.getSucManh();
-                    currentUser.deTu = deTuTheoUser;
-                }
                 if (currentUser != null) {
-                    ApiService.saveGameAsync(currentUser);
+                    currentUser.vang = vang;
+                    currentUser.ngoc = ngoc;
+                    currentUser.sucManh = sucManh;
+                    currentUser.mapHienTai = veHUD.layTenMap();
+                    currentUser.x = nhanVat.getX();
+                    currentUser.y = nhanVat.getY();
+                    if (State_Management.isOfflineMode()) {
+                        LocalOfflineStorage.saveGame(currentUser);
+                    } else {
+                        if (this.coDeTu()) {
+                            currentUser.coDeTu = true;
+                            DeTuTheoUser deTuTheoUser = new DeTuTheoUser();
+                            deTuTheoUser.sucManh = this.deTu.getSucManh();
+                            currentUser.deTu = deTuTheoUser;
+                        }
+                        ApiService.saveGameAsync(currentUser);
+                    }
                 }
             }
         }
