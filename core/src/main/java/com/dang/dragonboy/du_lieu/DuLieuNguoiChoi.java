@@ -912,6 +912,36 @@ public class DuLieuNguoiChoi {
         }
     }
 
+    /** Creates a complete local snapshot of all player-owned item locations. */
+    private void saveOfflineItemsSnapshot() {
+        List<ItemCanLuu> snapshot = new ArrayList<>();
+        if (hanhTrang != null) {
+            for (Item item : hanhTrang) {
+                ItemCanLuu saved = convertItem(item, "hanhtrang");
+                if (saved != null) snapshot.add(saved);
+            }
+        }
+        if (hanhTrangDangMac != null) {
+            for (Item item : hanhTrangDangMac) {
+                ItemCanLuu saved = convertItem(item, "hanhtrangdangmac");
+                if (saved != null) snapshot.add(saved);
+            }
+        }
+        if (hanhTrangRuongDo != null) {
+            for (Item item : hanhTrangRuongDo) {
+                ItemCanLuu saved = convertItem(item, "ruongdo");
+                if (saved != null) snapshot.add(saved);
+            }
+        }
+        if (coDeTu() && deTu != null && deTu.getHanhTrangDangMac() != null) {
+            for (Item item : deTu.getHanhTrangDangMac()) {
+                ItemCanLuu saved = convertItem(item, "hanhtrangdetu");
+                if (saved != null) snapshot.add(saved);
+            }
+        }
+        LocalOfflineStorage.saveItems(snapshot);
+    }
+
     public DeTu getDeTu() {
         return deTu;
     }
