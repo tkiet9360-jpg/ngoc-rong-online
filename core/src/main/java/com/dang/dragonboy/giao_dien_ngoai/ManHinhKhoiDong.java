@@ -96,6 +96,7 @@ public class ManHinhKhoiDong implements Screen {
         if (thoiGian > 3f) {
             game.setScreen(new ManHinhSplash(game));
         }
+    }
 
     @Override public void resize(int width, int height) {
         camManager.resize(width, height);
