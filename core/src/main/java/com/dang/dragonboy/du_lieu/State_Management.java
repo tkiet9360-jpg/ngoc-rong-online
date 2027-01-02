@@ -17,6 +17,7 @@ public class State_Management {
     private static String refresh_token = "";
     private static int auth_id = 0;
     private static String role = "";
+    private static boolean offlineMode = false;
     private static boolean forceLogout = false;
     private static String forceLogoutMessage = "";
     public static Main game;
@@ -109,6 +110,9 @@ public class State_Management {
     public static void setDuLieuNguoiChoi(DuLieuNguoiChoi duLieuNguoiChoii) {
         duLieuNguoiChoi = duLieuNguoiChoii;
     }
+
+    public static boolean isOfflineMode() { return offlineMode; }
+    public static void setOfflineMode(boolean value) { offlineMode = value; }
 
     public static boolean isForceLogout() { return forceLogout; }
     public static void setForceLogout(boolean value) { forceLogout = value; }
