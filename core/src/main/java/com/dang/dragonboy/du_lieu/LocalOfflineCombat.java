@@ -13,8 +13,8 @@ public final class LocalOfflineCombat {
         public final String id;
         public final String name;
         public final int mapId;
-        public final float x;
-        public final float y;
+        public float x;
+        public float y;
         public final float maxHp;
         public final float attackDamage;
         public final float attackRange;
@@ -65,6 +65,24 @@ public final class LocalOfflineCombat {
                 return true;
             }
             return false;
+        }
+
+        /**
+         * Simple deterministic pursuit for the offline prototype. Monsters only move when
+         * the player is nearby, stop at their attack distance, and never teleport.
+         */
+        public void updateMovement(float playerX, float playerY, float deltaSeconds) {
+            if (defeated || moveSpeed <= 0f || deltaSeconds <= 0f
+                    || Float.isNaN(deltaSeconds) || Float.isInfinite(deltaSeconds)) return;
+            float dx = playerX - x;
+            float dy = playerY - y;
+            float distance = (float) Math.sqrt(dx * dx + dy * dy);
+            float noticeRange = Math.max(180f, attackRange * 4f);
+            float stopRange = Math.max(24f, attackRange * 0.85f);
+            if (distance <= stopRange || distance > noticeRange || distance <= 0.001f) return;
+            float step = Math.min(distance - stopRange, moveSpeed * Math.min(deltaSeconds, 0.1f));
+            x += (dx / distance) * step;
+            y += (dy / distance) * step;
         }
 
         /** Returns damage dealt; zero when out of range, defeated, or still cooling down. */
