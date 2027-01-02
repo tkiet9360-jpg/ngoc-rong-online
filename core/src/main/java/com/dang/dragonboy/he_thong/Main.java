@@ -197,20 +197,7 @@ public class Main extends Game {
     }
 
     private static void savePid() {
-        try {
-            java.nio.file.Path appDir = java.nio.file.Paths.get("app");
-            if (!java.nio.file.Files.exists(appDir)) {
-                System.out.println("Chạy ở môi trường dev, bỏ qua lưu PID");
-                return;
-            }
-            long pid = ProcessHandle.current().pid();
-            java.nio.file.Files.writeString(
-                appDir.resolve("app.pid"),
-                String.valueOf(pid)
-            );
-            System.out.println("Saved PID: " + pid);
-        } catch (Exception e) {
-            System.err.println("Không thể lưu PID: " + e.getMessage());
-        }
+        // PID file is a desktop development helper, not used by the iOS game.
+        // Keep the shared core free from java.nio.file / ProcessHandle runtime dependencies.
     }
 }
