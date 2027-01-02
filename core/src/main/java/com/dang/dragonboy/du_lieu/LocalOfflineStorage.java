@@ -74,6 +74,37 @@ public final class LocalOfflineStorage {
         }
     }
 
+    /** Stores the character progression snapshot on the device. */
+    public static synchronized boolean saveCharacterStats(LocalOfflineCharacterStats stats) {
+        if (stats == null) return false;
+        try {
+            FileHandle file = Gdx.files.local("DragonBoy/offline_character.json");
+            file.parent().mkdirs();
+            FileHandle temp = Gdx.files.local("DragonBoy/offline_character.json.tmp");
+            temp.writeString(GSON.toJson(stats), false, "UTF-8");
+            if (file.exists()) file.delete();
+            temp.moveTo(file);
+            return true;
+        } catch (Exception e) {
+            System.err.println("Không thể lưu chỉ số nhân vật offline: " + e.getMessage());
+            return false;
+        }
+    }
+
+    /** Loads the last character progression snapshot. */
+    public static synchronized LocalOfflineCharacterStats loadCharacterStats() {
+        FileHandle file = Gdx.files.local("DragonBoy/offline_character.json");
+        if (!file.exists()) return null;
+        try {
+            LocalOfflineCharacterStats stats =
+                GSON.fromJson(file.readString("UTF-8"), LocalOfflineCharacterStats.class);
+            return stats != null && stats.version == 1 ? stats : null;
+        } catch (Exception e) {
+            System.err.println("Không đọc được chỉ số nhân vật offline: " + e.getMessage());
+            return null;
+        }
+    }
+
     /** Persists inventory/equipment/chest records as local JSON. */
     public static synchronized boolean saveItems(List<ItemCanLuu> items) {
         try {
