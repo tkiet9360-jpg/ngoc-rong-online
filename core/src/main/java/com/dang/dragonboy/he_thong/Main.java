@@ -46,10 +46,15 @@ public class Main extends Game {
         // sau đó mới chuyển màn hình
 //        this.setScreen(new ManHinhNhaGohan(this,"admin","traidat","Goku",null));
         // hoặc dùng màn hình khởi động rồi mới vào game
-         // Offline branch: create the local owner profile before any screen can request online auth.\n        boolean offlineReady = LocalOfflineBootstrap.initialize("ChuNhan");\n        if (!offlineReady) {\n            throw new IllegalStateException("Không thể khởi tạo hồ sơ chủ sở hữu offline.");\n        }\n        this.setScreen(new ManHinhKhoiDong(this));
+         // Offline branch: create the local owner profile before any screen can request online auth.
+        boolean offlineReady = LocalOfflineBootstrap.initialize("ChuNhan");
+        if (!offlineReady) {
+            throw new IllegalStateException("Không thể khởi tạo hồ sơ chủ sở hữu offline.");
+        }
+        this.setScreen(new ManHinhKhoiDong(this));
 
-        Map<String, String> savedUser = LocalStorage.loadLastUser();
-        if (savedUser != null) {
+        Map<String, String> savedUser = State_Management.isOfflineMode() ? null : LocalStorage.loadLastUser();
+        if (!State_Management.isOfflineMode() && savedUser != null) {
             String token = savedUser.get("access_token");
             String username = savedUser.get("lastUsername");
 
@@ -67,7 +72,7 @@ public class Main extends Game {
             } else {
                 System.out.println("Token hết hạn hoặc không hợp lệ → yêu cầu đăng nhập lại");
             }
-        } else {
+        } else if (!State_Management.isOfflineMode()) {
             System.out.println("Chưa có người dùng nào, yêu cầu đăng nhập");
         }
         State_Management.game = this;
