@@ -148,16 +148,15 @@ public class Main extends Game {
                 }
 
                 // Chỉ đồng bộ lên backend ở chế độ online.
-                if (!State_Management.isOfflineMode()) new Thread(() -> {
-                    List<ItemCanLuu> listItem =
-                        ApiItemService.saveItems(allItems);
-
-                    if (listItem != null) {
-                        System.out.println("Save OK");
-                    } else {
-                        System.err.println("Save fail");
-                    }
-                }).start();
+                if (!State_Management.isOfflineMode()) {
+                    new Thread(() -> {
+                        List<ItemCanLuu> listItem = ApiItemService.saveItems(allItems);
+                        if (listItem != null) System.out.println("Save OK");
+                        else System.err.println("Save fail");
+                    }).start();
+                } else {
+                    LocalOfflineStorage.saveItems(allItems);
+                }
             }
 
             // Lưu dữ liệu user cuối
