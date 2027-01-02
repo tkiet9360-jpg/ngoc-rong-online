@@ -14,6 +14,8 @@ import java.util.Map;
 
 public abstract class MapCoBan {
     protected int mapId; // subclass gán trong constructor
+    private com.dang.dragonboy.du_lieu.LocalOfflineCombat.Monster[] offlineMonsters =
+            new com.dang.dragonboy.du_lieu.LocalOfflineCombat.Monster[0];
 
     protected List<HitboxDat> danhSachDat = new ArrayList<>();
     protected List<Npc> danhSachNpc = new ArrayList<>();
@@ -26,6 +28,9 @@ public abstract class MapCoBan {
 
         // Offline single-player uses bundled map data and never requests NPCs from the server.
         if (State_Management.isOfflineMode()) {
+            if (mapId == 2) {
+                offlineMonsters = com.dang.dragonboy.du_lieu.LocalOfflineCombat.createStarterAreaMonsters();
+            }
             if (mapId == 1) {
                 themNpc("ong_gohan", LoaiNPC.NGUOI, 400, 188);
                 themNpc("dau_traidat_1", LoaiNPC.CAYDAU, 600, 192);
@@ -71,6 +76,27 @@ public abstract class MapCoBan {
 
     public List<Npc> LayDanhSachNpc() {
         return danhSachNpc;
+    }
+
+    /** Local monster list; empty outside the supported starter map. */
+    public com.dang.dragonboy.du_lieu.LocalOfflineCombat.Monster[] getOfflineMonsters() {
+        return offlineMonsters;
+    }
+
+    public com.dang.dragonboy.du_lieu.LocalOfflineCombat.Monster getNearestOfflineMonster(float x, float y) {
+        com.dang.dragonboy.du_lieu.LocalOfflineCombat.Monster nearest = null;
+        float best = Float.MAX_VALUE;
+        for (com.dang.dragonboy.du_lieu.LocalOfflineCombat.Monster monster : offlineMonsters) {
+            if (monster == null || monster.isDefeated()) continue;
+            float dx = monster.x - x;
+            float dy = monster.y - y;
+            float distance = dx * dx + dy * dy;
+            if (distance < best) {
+                best = distance;
+                nearest = monster;
+            }
+        }
+        return nearest;
     }
 
     public void capNhatNpc() {
