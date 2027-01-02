@@ -161,6 +161,12 @@ public class ManHinhNhaGohan implements Screen {
                 nhanVat.getGiamSatThuongNhanVat()
             );
             hudRenderer.setDuLieuNguoiChoi(duLieu);
+            // Restore inventory, equipment and chest from the device in offline mode.
+            if (State_Management.isOfflineMode()) {
+                duLieu.setLaiHanhTrangTuDatabase(
+                    com.dang.dragonboy.du_lieu.LocalOfflineStorage.loadItems()
+                );
+            }
             // Tạo map và load địa hình
             map = new MapNhaGohan();
             map.khoiTao(() -> {
