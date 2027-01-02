@@ -30,6 +30,11 @@ public abstract class MapCoBan {
         if (State_Management.isOfflineMode()) {
             if (mapId == 2) {
                 offlineMonsters = com.dang.dragonboy.du_lieu.LocalOfflineCombat.createStarterAreaMonsters();
+                java.util.List<String> defeatedIds =
+                        com.dang.dragonboy.du_lieu.LocalOfflineStorage.loadDefeatedMonsterIds();
+                for (com.dang.dragonboy.du_lieu.LocalOfflineCombat.Monster monster : offlineMonsters) {
+                    if (defeatedIds.contains(monster.id)) monster.restoreDefeated();
+                }
             }
             if (mapId == 1) {
                 themNpc("ong_gohan", LoaiNPC.NGUOI, 400, 188);
