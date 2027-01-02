@@ -25,6 +25,7 @@ public final class LocalOfflineBootstrap {
         UserResponse localUser =
             UserResponse.createOfflineOwner(profile.ownerId, profile.displayName);
 
+        State_Management.setOfflineMode(true);
         State_Management.setUserResponse(localUser);
         State_Management.setToken(null);
         return true;
