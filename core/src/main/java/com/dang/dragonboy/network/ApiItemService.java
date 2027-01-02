@@ -20,6 +20,7 @@ public class ApiItemService {
 
     // Lưu danh sách item của user
     public static List<ItemCanLuu> saveItems(List<ItemCanLuu> items) {
+        if (State_Management.isOfflineMode()) return null;
         try {
             URL url = new URL(BASE_URL + "/items");
             HttpURLConnection conn = (HttpURLConnection) url.openConnection();
@@ -81,6 +82,7 @@ public class ApiItemService {
 
     // Lấy danh sách item từ server
     public static List<ItemCanLuu> getItems() {
+        if (State_Management.isOfflineMode()) return new ArrayList<>();
         try {
             URL url = new URL(BASE_URL + "/user-items");
             HttpURLConnection conn = (HttpURLConnection) url.openConnection();
@@ -123,6 +125,7 @@ public class ApiItemService {
 
     // lấy items từ itemUuids
     public static List<ItemCanLuu> getItemsByItemUuids(List<String> itemUuids) {
+        if (State_Management.isOfflineMode()) return new ArrayList<>();
         new Thread(() -> {
 
         }).start();
