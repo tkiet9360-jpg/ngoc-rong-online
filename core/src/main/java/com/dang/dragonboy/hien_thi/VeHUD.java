@@ -1332,6 +1332,33 @@ public class VeHUD {
     public void clickAttack() {
         thoiGianClickAttack = 0.2f;
         if (mapHienTai == null || nhanVat == null) return;
+        if (State_Management.isOfflineMode()) {
+            com.dang.dragonboy.du_lieu.LocalOfflineCombat.Monster monster =
+                    mapHienTai.getNearestOfflineMonster(nhanVat.getX(), nhanVat.getY());
+            if (monster != null) {
+                float dx = monster.x - nhanVat.getX();
+                float dy = monster.y - nhanVat.getY();
+                float distance = (float) Math.sqrt(dx * dx + dy * dy);
+                if (distance > 85f) {
+                    nhanVat.diChuyenDenMucTieu = true;
+                    nhanVat.setToaDoMucTieu(monster.x, monster.y);
+                } else {
+                    float damage = com.dang.dragonboy.du_lieu.LocalOfflineCombat.calculatePlayerDamage(
+                            duLieuNguoiChoi.getSucDanhNhanVat(), 1f);
+                    boolean defeated = monster.receiveDamage(damage);
+                    if (defeated) {
+                        int reward = (int) Math.min(Integer.MAX_VALUE, monster.experienceReward);
+                        duLieuNguoiChoi.tangTiemNang(reward);
+                        setTinNhanPet("Đã hạ " + monster.name + "! +" + reward + " tiềm năng", 2.5f);
+                    } else {
+                        setTinNhanPet(monster.name + " -" + (int) damage + " HP", 1.2f);
+                    }
+                }
+                return;
+            }
+            setTinNhanPet("Khu vực này chưa có quái offline.", 2f);
+            return;
+        }
         java.util.List<com.dang.dragonboy.xu_ly_map.npc.Npc> ds = mapHienTai.LayDanhSachNpc();
         if (ds == null) return;
         for (com.dang.dragonboy.xu_ly_map.npc.Npc npc : ds) {
