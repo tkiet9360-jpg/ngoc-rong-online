@@ -1,6 +1,7 @@
 package com.dang.dragonboy.xu_ly_map;
 
 import com.dang.dragonboy.network.ApiService;
+import com.dang.dragonboy.du_lieu.State_Management;
 import com.dang.dragonboy.xu_ly_map.npc.*;
 import com.dang.dragonboy.xu_ly_map.MapDataCache;
 import com.dang.dragonboy.xu_ly_map.MapServerData;
@@ -22,6 +23,18 @@ public abstract class MapCoBan {
     // Gọi cái này thay vì taiDuLieuMap() trực tiếp
     public void khoiTao(Runnable onHoanThanh) {
         taiDuLieuMap();
+
+        // Offline single-player uses bundled map data and never requests NPCs from the server.
+        if (State_Management.isOfflineMode()) {
+            if (mapId == 1) {
+                themNpc("ong_gohan", LoaiNPC.NGUOI, 400, 188);
+                themNpc("dau_traidat_1", LoaiNPC.CAYDAU, 600, 192);
+                themNpc("ruong_do", LoaiNPC.RUONGDO, 120, 190);
+                themNpc("dui_ga", LoaiNPC.DUIGA, 1178, 205);
+            }
+            onHoanThanh.run();
+            return;
+        }
 
         if (mapId == 0) {
             onHoanThanh.run();
