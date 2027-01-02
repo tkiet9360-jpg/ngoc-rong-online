@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<config>
+  <executableName>NgocRongOnline</executableName>
+  <mainClass>com.dang.dragonboy.ios.IOSLauncher</mainClass>
+  <os>ios</os>
+  <arch>arm64</arch>
+  <target>ios</target>
+  <iosInfoPList>Info.plist</iosInfoPList>
+  <resources>
+    <resource>
+      <directory>../assets</directory>
+      <includes>
+        <include>**</include>
+      </includes>
+    </resource>
+  </resources>
+</config>
