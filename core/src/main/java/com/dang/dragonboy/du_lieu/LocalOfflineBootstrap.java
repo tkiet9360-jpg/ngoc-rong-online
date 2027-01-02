@@ -25,6 +25,22 @@ public final class LocalOfflineBootstrap {
         UserResponse localUser =
             UserResponse.createOfflineOwner(profile.ownerId, profile.displayName);
 
+        // Restore progression while retaining the local owner's identity and role.
+        UserResponse savedGame = LocalOfflineStorage.loadGame();
+        if (savedGame != null) {
+            localUser.vang = Math.max(0L, savedGame.vang);
+            localUser.ngoc = Math.max(0L, savedGame.ngoc);
+            localUser.sucManh = Math.max(0L, savedGame.sucManh);
+            localUser.vangNapTuWeb = Math.max(0L, savedGame.vangNapTuWeb);
+            localUser.ngocNapTuWeb = Math.max(0L, savedGame.ngocNapTuWeb);
+            localUser.x = savedGame.x;
+            localUser.y = savedGame.y;
+            localUser.mapHienTai = savedGame.mapHienTai == null ? "traidat" : savedGame.mapHienTai;
+            localUser.hanhTinh = savedGame.hanhTinh == null ? "traidat" : savedGame.hanhTinh;
+            localUser.nhanVat = savedGame.nhanVat == null ? "Goku" : savedGame.nhanVat;
+            localUser.daVaoTaiKhoanLanDau = savedGame.daVaoTaiKhoanLanDau;
+        }
+
         State_Management.setOfflineMode(true);
         State_Management.setUserResponse(localUser);
         State_Management.setToken(null);
