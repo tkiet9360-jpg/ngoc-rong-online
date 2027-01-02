@@ -17,6 +17,37 @@ public class LocalOfflineCharacterStats {
     public String capBac;
     public int[] capSkill = new int[9];
 
+    /** Uses the live player-data model, which owns progression during gameplay. */
+    public static LocalOfflineCharacterStats from(DuLieuNguoiChoi data) {
+        if (data == null) return null;
+        LocalOfflineCharacterStats s = new LocalOfflineCharacterStats();
+        s.sucManh = data.getSucManh();
+        s.theLuc = data.getTheLuc();
+        s.hpGoc = data.getHpGoc();
+        s.kiGoc = data.getKiGoc();
+        s.hpToiDa = data.getHpToiDa();
+        s.kiToiDa = data.getKiToiDa();
+        s.hpHienTai = data.getHpHienTai();
+        s.kiHienTai = data.getKiHienTai();
+        s.sucDanhGoc = data.getSucDanhGoc();
+        s.sucDanh = data.getSucDanhNhanVat();
+        s.giapGoc = data.getGiapGoc();
+        s.giap = data.getGiapNhanVat();
+        s.chiMangGoc = data.getChiMangGoc();
+        s.chiMang = data.getChiMangNhanVat();
+        s.satThuongChiMang = data.getSatThuongChiMang();
+        s.giamSatThuong = data.getGiamSatThuongNhanVat();
+        s.tiemNang = data.getTiemNangNhanVat();
+        s.diemSoiDong = data.getDiemSoiDongNhanVat();
+        s.capCayDau = data.getCapCayDau();
+        s.soDauThan = data.getSoDauThan();
+        s.vang = data.getVang();
+        s.ngoc = data.getNgoc();
+        s.capBac = data.getCapBac();
+        for (int i = 0; i < 9; i++) s.capSkill[i] = Math.max(0, data.getCapSkill(i));
+        return s;
+    }
+
     public static LocalOfflineCharacterStats from(NhanVat nv) {
         if (nv == null) return null;
         LocalOfflineCharacterStats s = new LocalOfflineCharacterStats();
