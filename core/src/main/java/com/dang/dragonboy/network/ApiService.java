@@ -45,6 +45,7 @@ public class ApiService {
     }
 
     public static boolean healthCheck() {
+        if (State_Management.isOfflineMode()) return false;
         try {
             URL url = new URL(BASE_URL + "/health");
             HttpURLConnection conn = (HttpURLConnection) url.openConnection();
@@ -58,6 +59,7 @@ public class ApiService {
     }
 
     public static TrangThaiApiGetBan isNotBanned(String token) {
+        if (State_Management.isOfflineMode()) return null;
         try {
             URL url = new URL(BASE_URL + "/auth/ban");
             HttpURLConnection conn = (HttpURLConnection) url.openConnection();
@@ -113,6 +115,7 @@ public class ApiService {
     }
 
     public static boolean register(String username, String password, String realname, String email, String gameName) {
+        if (State_Management.isOfflineMode()) return false;
         loiMangGanNhat = false;
         try {
             URL url = new URL(BASE_URL + "/auth/register");
@@ -146,6 +149,7 @@ public class ApiService {
     }
 
     public static String login(String username, String password) {
+        if (State_Management.isOfflineMode()) return null;
         loiMangGanNhat = false;
         try {
             // === 1️⃣ GỬI REQUEST LOGIN ===
@@ -207,6 +211,7 @@ public class ApiService {
     }
 
     public static ProfileResult verifyOTP(String sessionId, String OTP) {
+        if (State_Management.isOfflineMode()) return null;
         loiMangGanNhat = false;
         try {
             URL url = new URL(BASE_URL + "/auth/verify-otp");
@@ -270,6 +275,7 @@ public class ApiService {
 
     // 🟨 2️⃣ GET PROFILE → nhận token, trả về UserResponse
     public static ProfileResult getProfile(String token) {
+        if (State_Management.isOfflineMode()) return null;
         loiMangGanNhat = false;
         try {
             URL profileUrl = new URL(BASE_URL + "/user/profile/" + State_Management.getAuth_id());
@@ -371,6 +377,7 @@ public class ApiService {
     }
 
     public static DeTuTheoUser getDeTu(String token) {
+        if (State_Management.isOfflineMode()) return null;
         try {
             URL profileUrl = new URL(BASE_URL + "/detu/de-tu/");
             HttpURLConnection conn = (HttpURLConnection) profileUrl.openConnection();
@@ -411,6 +418,7 @@ public class ApiService {
     }
 
     public static String[] getProfileAuth(String token) {
+        if (State_Management.isOfflineMode()) return null;
         try {
             URL profileUrl = new URL(BASE_URL + "/auth/profile/" + State_Management.getAuth_id());
             HttpURLConnection conn = (HttpURLConnection) profileUrl.openConnection();
@@ -460,6 +468,7 @@ public class ApiService {
     }
 
     public static boolean saveGame(UserResponse user) {
+        if (State_Management.isOfflineMode()) return false;
         if (user.coDeTu) {
             saveGameDeTu(user.deTu);
         }
@@ -517,6 +526,7 @@ public class ApiService {
     }
 
     public static boolean saveGameDeTu(DeTuTheoUser deTuTheoUser) {
+        if (State_Management.isOfflineMode()) return false;
         try {
             Gson gson = new Gson();
 
@@ -550,6 +560,7 @@ public class ApiService {
     }
 
     public static void taoDeTu() {
+        if (State_Management.isOfflineMode()) return;
         new Thread(() -> {
             try {
                 Gson gson = new Gson();
@@ -575,6 +586,7 @@ public class ApiService {
     }
 
     public static void saveGameAsync(UserResponse user) {
+        if (State_Management.isOfflineMode()) return;
         new Thread(() -> {
             boolean success = saveGame(user);
             if (success) {
@@ -586,6 +598,7 @@ public class ApiService {
     }
 
     public static long[] getBalance() {
+        if (State_Management.isOfflineMode()) return new long[]{0L, 0L};
         try {
             URL url = new URL(BASE_URL + "/user/balance-web");
             HttpURLConnection conn = (HttpURLConnection) url.openConnection();
@@ -617,6 +630,7 @@ public class ApiService {
 
 
     public static boolean useVangNapTuWeb(long amount) {
+        if (State_Management.isOfflineMode()) return false;
         try {
             URL url = new URL(BASE_URL + "/user/use-vang-web");
             HttpURLConnection conn = (HttpURLConnection) url.openConnection();
@@ -655,6 +669,7 @@ public class ApiService {
     }
 
     public static boolean useNgocNapTuWeb(long amount) {
+        if (State_Management.isOfflineMode()) return false;
         try {
             URL url = new URL(BASE_URL + "/user/use-ngoc-web");
             HttpURLConnection conn = (HttpURLConnection) url.openConnection();
@@ -694,6 +709,7 @@ public class ApiService {
 
     // ====== Gọi API lấy danh sách item web ======
     public static List<Integer> getItemsWeb() {
+        if (State_Management.isOfflineMode()) return new ArrayList<>();
         try {
             URL url = new URL(BASE_URL + "/user/item-web");
             HttpURLConnection conn = (HttpURLConnection) url.openConnection();
@@ -737,6 +753,7 @@ public class ApiService {
 
     // ====== Gọi API sử dụng item web ======
     public static List<Integer> useItemWeb(List<Integer> itemIds) {
+        if (State_Management.isOfflineMode()) return new ArrayList<>();
         HttpURLConnection conn = null;
         try {
             URL url = new URL(BASE_URL + "/user/use-item-web");
@@ -795,6 +812,7 @@ public class ApiService {
     }
 
     public static LoginWithGoogleResponse loginWithGoogle(String idToken) {
+        if (State_Management.isOfflineMode()) return null;
         loiMangGanNhat = false;
         HttpURLConnection conn = null;
         try {
@@ -854,6 +872,7 @@ public class ApiService {
     }
 
     public static void layNpcCuaMap(int mapId, Consumer<List<NpcServerData>> onHoanThanh) {
+        if (State_Management.isOfflineMode()) { if (onHoanThanh != null) onHoanThanh.accept(new ArrayList<>()); return; }
         new Thread(() -> {
             try {
                 URL url = new URL(BASE_URL +"/game-data/map/npcs?map_id=" + mapId);
@@ -902,6 +921,7 @@ public class ApiService {
     }
 
     public static void layShopCuaNpc(int npcBaseId, Consumer<List<ShopItemServerData>> onHoanThanh) {
+        if (State_Management.isOfflineMode()) { if (onHoanThanh != null) onHoanThanh.accept(new ArrayList<>()); return; }
         new Thread(() -> {
             try {
                 URL url = new URL(BASE_URL + "/game-data/npc-shop?npc_base_id=" + npcBaseId);
@@ -980,6 +1000,7 @@ public class ApiService {
      * Public API, không cần token.
      */
     public static void layDanhSachNhac(Consumer<List<MusicServerData>> onHoanThanh) {
+        if (State_Management.isOfflineMode()) { if (onHoanThanh != null) onHoanThanh.accept(new ArrayList<>()); return; }
         new Thread(() -> {
             try {
                 URL url = new URL(BASE_URL + "/game-data/music");
@@ -1034,6 +1055,7 @@ public class ApiService {
      * Trả về true nếu thành công hoặc file đã tồn tại.
      */
     public static boolean taiFileNhacVeLocal(String fileUrl, FileHandle dest) {
+        if (State_Management.isOfflineMode()) return false;
         try {
             URL url = new URL(fileUrl);
             HttpURLConnection conn = (HttpURLConnection) url.openConnection();
