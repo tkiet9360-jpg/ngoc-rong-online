@@ -73,6 +73,7 @@ public class ManHinhMenu implements Screen {
     private float thoiGianChoHttp = 0f;
     private static final float NGUONG_HIEN_CHAM = 0.3f; // chờ 0.3s mới hiện
     private String tenHienThi = "";
+    private boolean offlineLaunchStarted = false;
 
     private Object mayChu; // biến lưu máy chủ đc chọn
     public ManHinhMenu(Main game ,Object mayChu, TrangThai trangThaiBanDau) {
@@ -89,6 +90,15 @@ public class ManHinhMenu implements Screen {
 
     @Override
     public void render(float delta) {
+        // Offline single-player skips ban checks, login UI, remote API and game socket.
+        if (State_Management.isOfflineMode()) {
+            if (!offlineLaunchStarted) {
+                offlineLaunchStarted = true;
+                game.setScreen(new ManHinhSplash(game,
+                    () -> new ManHinhNhaGohan(game, "admin", "traidat", "Goku", null)));
+            }
+            return;
+        }
         if (dangKetNoi) {
             if (thoiGianChoHttp >= NGUONG_HIEN_CHAM) {
                 // Chỉ chạy animation sau 0.3s
