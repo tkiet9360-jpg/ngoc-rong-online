@@ -176,7 +176,8 @@ public class Main extends Game {
                     deTuTheoUser.sucManh = State_Management.getDuLieuNguoiChoi().deTu.getSucManh();
                     currentUser.deTu = deTuTheoUser;
                 }
-                if (!State_Management.isOfflineMode()) ApiService.saveGameAsync(currentUser);
+                if (State_Management.isOfflineMode()) LocalOfflineStorage.saveGame(currentUser);
+                else ApiService.saveGameAsync(currentUser);
             }
         }
 
