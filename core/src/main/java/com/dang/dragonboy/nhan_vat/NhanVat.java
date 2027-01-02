@@ -1216,7 +1216,7 @@ public class NhanVat {
                 //   → Client khác mãi thấy animation chạy dù player đã đứng yên
                 if (vuaFixCaiTrang) vuaFixCaiTrang = false;
                 try {
-                    GameSocket.guiPlayerMove(this);
+                    if (!State_Management.isOfflineMode()) GameSocket.guiPlayerMove(this);
                     lastSentX = x;
                     lastSentY = y;
                     lastSentTrangThai = trangThai;
@@ -1225,7 +1225,7 @@ public class NhanVat {
             } else if (moveTimer >= MOVE_INTERVAL && posChanged) {
                 try {
                     // gửi
-                    GameSocket.guiPlayerMove(this);
+                    if (!State_Management.isOfflineMode()) GameSocket.guiPlayerMove(this);
                     lastSentX = x;
                     lastSentY = y;
                     lastSentTrangThai = trangThai;
