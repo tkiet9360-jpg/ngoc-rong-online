@@ -1,0 +1,29 @@
+name: Offline iOS module compile check
+
+on:
+  push:
+    branches:
+      - offline/ios-private-singleplayer
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  compile-ios:
+    runs-on: macos-14
+    timeout-minutes: 45
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Make Gradle wrapper executable
+        run: chmod +x ./gradlew
+      - name: Compile shared game core
+        run: ./gradlew :core:compileJava --no-daemon --stacktrace
+      - name: Compile iOS launcher
+        run: ./gradlew :ios:compileJava --no-daemon --stacktrace
