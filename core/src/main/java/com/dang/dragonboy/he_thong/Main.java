@@ -46,7 +46,7 @@ public class Main extends Game {
         // sau đó mới chuyển màn hình
 //        this.setScreen(new ManHinhNhaGohan(this,"admin","traidat","Goku",null));
         // hoặc dùng màn hình khởi động rồi mới vào game
-         this.setScreen(new ManHinhKhoiDong(this));
+         // Offline branch: create the local owner profile before any screen can request online auth.\n        boolean offlineReady = LocalOfflineBootstrap.initialize("ChuNhan");\n        if (!offlineReady) {\n            throw new IllegalStateException("Không thể khởi tạo hồ sơ chủ sở hữu offline.");\n        }\n        this.setScreen(new ManHinhKhoiDong(this));
 
         Map<String, String> savedUser = LocalStorage.loadLastUser();
         if (savedUser != null) {
