@@ -15,8 +15,8 @@ concurrency:
 
 jobs:
   package-ios:
-    runs-on: macos-14
-    timeout-minutes: 90
+    runs-on: macos-latest
+    timeout-minutes: 60
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -30,32 +30,13 @@ jobs:
       - name: Make Gradle wrapper executable
         run: chmod +x ./gradlew
 
-      - name: Verify iOS Java compilation
-        shell: bash
-        run: |
-          set -o pipefail
-          ./gradlew :ios:compileJava --no-daemon --stacktrace --info 2>&1 | tee ios-build.log
-
       - name: Build iOS package (unsigned validation only)
-        shell: bash
-        run: |
-          set -o pipefail
-          ./gradlew :ios:createIPA --no-daemon --stacktrace --info 2>&1 | tee -a ios-build.log
+        run: ./gradlew :ios:createIPA --no-daemon --stacktrace
 
       - name: Upload unsigned IPA validation artifact
-        if: success()
         uses: actions/upload-artifact@v4
         with:
           name: ngoc-rong-offline-ios-unsigned-validation
           path: ios/build/robovm/**/*.ipa
           if-no-files-found: error
-          retention-days: 7
-
-      - name: Preserve iOS build diagnostics
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: ngoc-rong-offline-ios-build-logs
-          path: ios-build.log
-          if-no-files-found: warn
           retention-days: 7
