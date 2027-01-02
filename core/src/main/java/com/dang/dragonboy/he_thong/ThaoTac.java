@@ -5,6 +5,7 @@ import com.badlogic.gdx.Input;
 import com.badlogic.gdx.math.Vector2;
 
 import com.dang.dragonboy.hien_thi.*;
+import com.dang.dragonboy.du_lieu.State_Management;
 import com.dang.dragonboy.nhan_vat.NhanVat;
 import com.dang.dragonboy.websocket.GameSocket;
 import com.dang.dragonboy.websocket.TrangThaiHanhTrangGd;
@@ -41,7 +42,7 @@ public class ThaoTac extends InputAdapter {
 
     @Override
     public boolean keyDown(int keycode) {
-        if (GameSocket.isReconnecting || GameSocket.retryCount > 0) return true;
+        if (!State_Management.isOfflineMode() && (GameSocket.isReconnecting || GameSocket.retryCount > 0)) return true;
         if (hud.timeChoHopThe == 0 && !hud.dangHienDauThan && !hud.daClickVaoNpc && !hud.dangHienPopup && !hud.dangHienRuongDo && !hud.dangHienDieuUocRongThan && hud.timeChoBienKhi == 0) {
             switch (keycode) {
                 case Input.Keys.LEFT:
@@ -118,7 +119,7 @@ public class ThaoTac extends InputAdapter {
 
     @Override
     public boolean keyUp(int keycode) {
-        if (GameSocket.isReconnecting || GameSocket.retryCount > 0) return true;
+        if (!State_Management.isOfflineMode() && (GameSocket.isReconnecting || GameSocket.retryCount > 0)) return true;
         switch (keycode) {
             case Input.Keys.LEFT:
                 nhanVat.dungTrai();
@@ -134,7 +135,7 @@ public class ThaoTac extends InputAdapter {
     }
     @Override
     public boolean touchDown(int screenX, int screenY, int pointer, int button) {
-        if (GameSocket.isReconnecting || GameSocket.retryCount > 0) return true;
+        if (!State_Management.isOfflineMode() && (GameSocket.isReconnecting || GameSocket.retryCount > 0)) return true;
         // Toạ độ chạm/chuột đến từ libGDX ở hệ pixel THẬT của thiết bị, còn toàn bộ hit-test bên
         // dưới được viết theo hệ toạ độ ảo cố định 1020x610 (khớp cửa sổ PC cũ). Phải unproject
         // qua uiViewport trước, nếu không mọi vùng bấm sẽ sai lệch trên màn hình có độ phân giải khác.
@@ -297,7 +298,7 @@ public class ThaoTac extends InputAdapter {
     }
     @Override
     public boolean touchDragged(int screenX, int screenY, int pointer) {
-        if (GameSocket.isReconnecting || GameSocket.retryCount > 0) return true;
+        if (!State_Management.isOfflineMode() && (GameSocket.isReconnecting || GameSocket.retryCount > 0)) return true;
         Vector2 diem = camera.uiViewport.unproject(new Vector2(screenX, screenY));
         int vx = (int) diem.x;
         int vy = (int) diem.y;
@@ -344,7 +345,7 @@ public class ThaoTac extends InputAdapter {
 
     @Override
     public boolean touchUp(int screenX, int screenY, int pointer, int button) {
-        if (GameSocket.isReconnecting || GameSocket.retryCount > 0) return true;
+        if (!State_Management.isOfflineMode() && (GameSocket.isReconnecting || GameSocket.retryCount > 0)) return true;
         if (pointer == joystickPointer) {
             joystickPointer = -1;
             ketThucJoystick();
@@ -383,7 +384,7 @@ public class ThaoTac extends InputAdapter {
     }
     @Override
     public boolean scrolled(float amountX, float amountY) {
-        if (GameSocket.isReconnecting || GameSocket.retryCount > 0) return true;
+        if (!State_Management.isOfflineMode() && (GameSocket.isReconnecting || GameSocket.retryCount > 0)) return true;
         // chỉ xử lý khi đang mở popup và chọn mục hành trang
         if (hud.dangHienPopup && (hud.trangThaiChucNangHUD == TrangThaiChucNangHUD.HANH_TRANG || hud.trangThaiChucNangHUD == TrangThaiChucNangHUD.KY_NANG || hud.trangThaiChucNangHUD == TrangThaiChucNangHUD.CHUC_NANG) && !hud.dangHienThongBao && !hud.DangHienPopupThongTin1 && !hud.DangHienPopupThongTin && !hud.DangHienPopupThongTin2 && !(hud.trangThaiChucNangHUDChucNang == TrangThaiChucNangHUD_ChucNang.MINIGAME)) {
             if (!(hud.trangThaiChucNangHUDChucNang == TrangThaiChucNangHUD_ChucNang.DE_TU)) {
@@ -428,7 +429,7 @@ public class ThaoTac extends InputAdapter {
     }
     @Override
     public boolean keyTyped(char character) {
-        if (GameSocket.isReconnecting || GameSocket.retryCount > 0) return true;
+        if (!State_Management.isOfflineMode() && (GameSocket.isReconnecting || GameSocket.retryCount > 0)) return true;
         if (hud.dangHienKhungChat) {
             if (character == '\b') {
                 if (!hud.tinNhanChat.isEmpty()) {
