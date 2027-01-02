@@ -71,3 +71,25 @@ This document records code-level findings from the current `master` source. It i
 - Added `LocalOfflineBootstrap.initialize(...)` to load/create the app-private owner profile, create that local `UserResponse`, install it in `State_Management`, and clear the online token.
 - These classes are currently an isolated bootstrap bridge. `Main.create()` has NOT yet been switched to call it, the splash/login/menu flow is NOT yet bypassed, and shutdown autosave/network calls are NOT yet isolated.
 - No compile, gameplay launch, offline-network-disabled test, or iPhone build has been run.
+
+
+## Implementation progress — 2027-01-02
+
+A guarded offline-mode foundation has now been added on this branch:
+
+- `State_Management` exposes an explicit offline-mode flag.
+- `LocalOfflineBootstrap.initialize(...)` enables that flag only after successfully loading/creating a valid local owner profile.
+- `DuLieuNguoiChoi` skips its periodic remote character save, remote disciple creation call, and socket-based item write while offline mode is active.
+- `Main.dispose()` skips remote item save, remote character save, trade cancellation, and socket disconnect while offline mode is active.
+- Added `.github/workflows/offline-core-check.yml` to compile `:core:compileJava` on pushes to this branch.
+
+Important limitations remain:
+
+- The bootstrap is not yet wired into `Main.create()`; therefore this does not yet start the game in offline mode.
+- The current startup screen still performs the desktop-oriented online version check.
+- Character, inventory, equipment, disciple, map and progression data are not yet persisted as a complete local save.
+- Other API/socket call sites throughout gameplay still require audit and offline replacements.
+- The repository still has no `ios` Gradle module or iOS launcher.
+- No successful compile result or iPhone test is claimed until the workflow completes and the app is tested with all network connections disabled.
+
+This commit is an isolation/safety layer, not a playable offline release.
